@@ -105,7 +105,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .name-tag { position: absolute; left: 50%; bottom: calc(100% + 2px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border-radius: 999px; padding: 5px 12px 5px 10px; font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: 0.04em; background: var(--ink); color: var(--paper); box-shadow: var(--shadow); pointer-events: none; }
 .name-tag i { width: 7px; height: 7px; border-radius: 50%; display: block; }
 .name-tag .reveal { display: inline-block; max-width: 0; overflow: hidden; vertical-align: bottom; transition: max-width 0.25s ease; }
-.name-tag .reveal b { color: var(--cyan); font-weight: 700; }
 .person:hover, .person:focus-visible { z-index: 3000 !important; }
 .person:hover .name-tag .reveal, .person:focus-visible .name-tag .reveal, .person.selected .name-tag .reveal { max-width: 420px; }
 .person .name-tag { padding: 3px 9px 3px 7px; font-size: 10px; gap: 5px; }

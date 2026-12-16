@@ -165,9 +165,12 @@ const POSE = {
   lounge: { w: 84, h: 80, ax: 42, ay: 72 },
 };
 
-function Actor({ p, L, act, selected, onClick }: { p: Person; L: Layout; act?: Act; selected: boolean; onClick: () => void }) {
-  const atHome = !act || act.pose === "home";
+function Actor({ p, L, act: given, selected, onClick }: { p: Person; L: Layout; act?: Act; selected: boolean; onClick: () => void }) {
   const seat = { ...p.seat, x: p.seat.x + L.dx(seatGroup(p.seat, p.bay)) };
+  // People without a desk or cushion stand on the floor until they start roaming.
+  const act: Act | undefined = (!given || given.pose === "home") && p.seat.kind === "walk"
+    ? { pose: "stand", fx: seat.x + seat.w / 2, fy: seat.y + seat.h, dur: 0, dir: 1, face: "down" } : given;
+  const atHome = !act || act.pose === "home";
   const box = atHome ? { w: seat.w, h: seat.h, x: seat.x, y: seat.y } : { w: POSE[act.pose as keyof typeof POSE].w, h: POSE[act.pose as keyof typeof POSE].h,
     x: act.fx - POSE[act.pose as keyof typeof POSE].ax, y: act.fy - POSE[act.pose as keyof typeof POSE].ay };
   const sheet = !atHome && act.pose !== "lounge"; // walk-cycle sheet: rows down / up / side, 4 frames
@@ -186,7 +189,7 @@ function Actor({ p, L, act, selected, onClick }: { p: Person; L: Layout; act?: A
       )}
       <span className="name-tag">
         <i style={{ background: TEAM_COLORS[p.bay] }} />
-        {p.name.split(" ")[0]}<span className="reveal"> · {p.role ?? p.team} <b>· KNOW MORE ›</b></span>
+        {p.name.split(" ")[0]}<span className="reveal"> · {p.role ?? p.team}</span>
       </span>
     </button>
   );
