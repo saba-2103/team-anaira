@@ -1,0 +1,84 @@
+# v2 room: 1680x900, top wall doubles as the navbar (blank slots at x24-224 and x1556-1666 for DOM signs).
+from room import *
+from draw import *
+W2=1680
+def window2(c,city,X=444,Y=26,W=420,Hh=152):
+    c.rshadow(X-8,Y-6,W+16,Hh+14,10,40,6,4)
+    c.r(X-8,Y-6,W+16,Hh+14,'#FFFFFF',rad=10,o='#DCE1EA',ow=1.5)
+    sky=C(W,Hh); sky.vgrad(0,0,W,Hh,'#2F63C8','#9CC0F2'); s=sky; wc='#F4F8FF'
+    for cx,cy,r in [(50,30,16),(74,26,20),(100,32,14),(300,40,18),(326,34,22),(354,42,14)]: s.e(cx,cy,r,r*.7,(255,255,255,220))
+    if city=='Bengaluru':
+        for x,y,w in [(10,70,28),(40,58,24),(330,62,26),(360,76,30),(392,66,22)]: s.r(x,y,w,Hh-y,(230,238,255,235))
+        s.r(125,104,170,Hh-104,wc); s.r(179,88,62,18,wc); s.e(210,90,30,30,wc); s.r(208,52,4,12,wc)
+        for k in range(10): s.r(135+k*16,112,5,40,(200,215,245,255))
+        for cx in (20,58,96,330,372,410): s.e(cx,Hh-8,22,18,(214,238,226,255))
+    elif city=='Mumbai':
+        for x,y,w in [(262,40,26),(292,58,20),(316,30,28),(348,52,24),(376,70,30),(404,46,16)]: s.r(x,y,w,Hh-y,(230,238,255,235))
+        s.r(0,Hh-26,W,26,(70,120,210,255)); s.l([(0,Hh-30),(262,Hh-34)],wc,3)
+        for px in (70,175):
+            s.l([(px-10,Hh-30),(px,Hh-96),(px+10,Hh-30)],wc,3)
+            for dx in (-55,-36,-18,18,36,55): s.l([(px,Hh-90),(px+dx,Hh-31)],(240,245,255,200),1)
+        for xx in range(20,250,40): s.l([(xx,Hh-14),(xx+16,Hh-14)],(255,255,255,140),1.5)
+    else:
+        s.p([(0,Hh-50),(60,Hh-86),(140,Hh-60),(220,Hh-96),(300,Hh-64),(360,Hh-92),(W,Hh-58),(W,Hh),(0,Hh)],(150,185,226,255))
+        s.p([(0,Hh-30),(90,Hh-52),(200,Hh-34),(300,Hh-50),(W,Hh-32),(W,Hh),(0,Hh)],(170,214,190,255))
+        s.r(130,Hh-44,170,44,(236,214,190,255))
+        for x in (124,176,242,290): s.r(x,Hh-58,24,58,(226,196,166,255),rad=6)
+        s.r(202,Hh-30,26,30,(150,110,90,255),rad=10)
+    c.im.paste(sky.im,(X*S,Y*S),sky.im)
+    c.r(X,Y,W,Hh,(0,0,0,0),o='#FFFFFF',ow=6); c.l([(X+W/2,Y),(X+W/2,Y+Hh)],'#FFFFFF',5)
+    c.p([(X+40,Y+4),(X+80,Y+4),(X+20,Y+Hh-4),(X+4,Y+Hh-4),(X+4,Y+80)],(255,255,255,40))
+def kitchen2(c,city,x0=910):
+    for k in range(4): c.r(x0+k*104,30,98,56,'#FFFFFF',rad=4,o='#AEB8CC',ow=2); c.r(x0+k*104+40,74,20,4,'#C99A6B',rad=2)
+    c.r(x0,92,420,56,'#DDEAF8')
+    for yy in range(92,148,10): c.l([(x0,yy),(x0+420,yy)],'#B9CBE4',1)
+    for xx in range(x0,x0+420,20): c.l([(xx,92),(xx,148)],'#C6D5EA',1)
+    c.r(x0-4,148,430,14,'#FFFFFF',rad=3,o='#DCE1EA',ow=1); c.r(x0-4,160,430,40,'#E3C39C',rad=3)
+    for k in range(5): c.r(x0+6+k*84,166,76,28,'#EBD2B2',rad=3); c.r(x0+36+k*84,170,16,3,'#B98858',rad=1)
+    c.r(x0+20,112,44,36,'#2B3566',rad=6); c.r(x0+30,120,24,10,'#46C6F0',rad=2); c.r(x0+80,124,22,24,'#E5484D',rad=8); c.r(x0+300,118,40,30,'#FFFFFF',rad=4,o='#C9D0DE',ow=1.5)
+    plant(c,x0+390,128,.6,1)
+    c.r(1346,30,196,118,'#2B3566',rad=8,o='#C99A6B',ow=4)   # menu board (text is DOM)
+    for lx in (x0+170,x0+300,x0+430):
+        c.l([(lx,0),(lx,196)],'#C9D0DE',1.2); c.p([(lx-16,214),(lx+16,214),(lx+8,198),(lx-8,198)],'#2B3566'); c.glow(lx,222,30,16,'#FFE6A8',110,10)
+    ix=x0+120
+    c.rshadow(ix,236,380,40,10,60,8,8)
+    c.r(ix,262,380,26,'#E3C39C',rad=6); c.r(ix,234,380,34,'#FFFFFF',rad=8,o='#AEB8CC',ow=2)
+    dish(c,city,ix+40,250)
+    for sx in range(ix+30,ix+380,58): c.shadow(sx,312,16,5,60,3); c.e(sx,300,15,8,'#2B3566'); c.e(sx,297,15,8,'#3C4A85')
+def cooler(c,x,y):
+    c.shadow(x,y+44,20,6,60,3); c.r(x-16,y,32,46,'#FFFFFF',rad=4,o='#AEB8CC',ow=1.5)
+    c.r(x-12,y-34,24,36,(190,225,255,200),rad=8,o='#9CC0F2',ow=1.5); c.r(x-4,y+12,8,5,'#46C6F0',rad=1)
+def room2(city):
+    c=C(W2,900,'#FFFFFF')
+    c.vgrad(0,200,W2,700,'#F1F2F5','#E7EAF0')
+    for yy in range(240,900,64): c.l([(36,yy),(W2-36,yy)],'#E2E5EC',1)
+    for xx in range(36,W2-36,96): c.l([(xx,212),(xx,900)],'#E5E8EE',1)
+    c.vgrad(0,0,W2,212,'#FCFCFB','#F2F2EF')
+    for xx in range(0,W2,160): c.l([(xx,12),(xx,204)],'#E9E9E5',1.5)
+    c.r(0,0,W2,12,'#E4E7EE'); c.r(40,9,W2-80,3,'#BFD8FF'); c.r(0,200,W2,12,'#C3CADA')
+    c.r(0,212,36,688,'#E8EAEF'); c.r(W2-36,212,36,688,'#E8EAEF'); c.r(34,212,2,688,'#D7DBE4'); c.r(W2-36,212,2,688,'#D7DBE4')
+    window2(c,city)
+    c.rshadow(244,40,180,112,8,35,5,4); c.r(244,40,180,112,'#F4F7FF',rad=8,o='#1491FF',ow=2.5)    # motor screen (DOM)
+    kitchen2(c,city)
+    c.r(244,166,180,6,'#C99A6B',rad=2)
+    for k,col in enumerate(['#1491FF','#E5484D','#12A37F','#E8722A','#5B63D6']): c.r(256+k*14,146,10,20,col,rad=2)
+    c.e(886,60,14,14,'#FFFFFF',o='#2B3566',ow=2.5); c.l([(886,60),(886,51)],'#2B3566',2); c.l([(886,60),(893,63)],'#2B3566',2)
+    door(c,3,True); door(c,W2-33,False)
+    for k,kind in enumerate(['Motor','Health','Life','Credit']):
+        hologram(c,[224,1456,224,1456][k],[350,350,810,810][k],kind)
+    xs=[310,585,860,1135]
+    for i in range(4): bay(c,xs[i],330,235,180,TEAMC[i],i)
+    bay(c,310,640,235,180,TEAMC[4],4); bay(c,1135,640,235,180,TEAMC[5],5)
+    lounge(c,590,610,540,230)
+    c.e(840,565,70,20,None,o='#BFD8FF',ow=2); c.e(840,565,46,12,None,o='#DCE9FF',ow=1.5)
+    cooler(c,96,640); cooler(c,W2-96,640)
+    for (px,py,s,k) in [(342,232,1.2,1),(176,250,1,0),(1504,250,1,1),(176,880,1.1,0),(1504,880,1.1,1),(80,300,1,1),(W2-80,300,1,0)]: plant(c,px,py,s,k)
+    return c
+if __name__=='__main__':
+    import sys; from dot import stipple
+    from concurrent.futures import ProcessPoolExecutor
+    def job(city):
+        c=room2(city); st=stipple(c.im,cell=7,bg=(255,255,255,255),seed=hash(city)%100)
+        p=f'out2/room_{city}.png'; st.convert('RGB').save(p); return p
+    import os; os.makedirs('out2',exist_ok=True)
+    with ProcessPoolExecutor(3) as ex: print(list(ex.map(job,['Bengaluru','Mumbai','Pune'])))

@@ -9,7 +9,7 @@ export default function Directory({ current, onPick, onClose }: { current: CityI
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
     return PEOPLE.filter((p) => (city === "all" || p.city === city) &&
-      (!s || `${p.name} ${p.team} ${p.role} ${p.title}`.toLowerCase().includes(s)));
+      (!s || `${p.name} ${p.team} ${p.role ?? ""}`.toLowerCase().includes(s)));
   }, [q, city]);
 
   return (
@@ -34,9 +34,8 @@ export default function Directory({ current, onPick, onClose }: { current: CityI
             <li key={p.id}>
               <button onClick={() => onPick(p)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <span className="avatar" style={{ background: TEAM_COLORS[p.bay] }}><img src={`/art/sprites/${p.sprite}.webp`} alt="" /></span>
-                <span className="who"><b>{p.name}</b><small>{p.team} · {CITIES[p.city].code}</small></span>
-                {p.isNew && <b className="new">NEW</b>}
+                <span className="avatar" style={{ background: TEAM_COLORS[p.bay] }}><img src={`/art/sprites/${p.portrait}.webp`} alt="" /></span>
+                <span className="who"><b>{p.name}</b><small>{p.role ?? p.team} · {CITIES[p.city].code}</small></span>
               </button>
             </li>
           ))}

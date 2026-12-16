@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "motion/react";
-import { CITIES, LOB_COLORS, TEAM_COLORS } from "@/data/office";
+import { CITIES, TEAM_COLORS } from "@/data/office";
 import type { Panel } from "./Office";
 
 export default function ProfilePanel({ panel, onClose }: { panel: NonNullable<Panel>; onClose: () => void }) {
@@ -27,38 +27,30 @@ function Header({ label, onClose }: { label: string; onClose: () => void }) {
 function Profile({ panel, onClose }: { panel: Extract<Panel, { kind: "person" }>; onClose: () => void }) {
   const p = panel.person;
   const color = TEAM_COLORS[p.bay];
+  const first = p.name.split(" ")[0];
   return (
     <>
       <Header label={`PROFILE · BAY 0${p.bay + 1}`} onClose={onClose} />
       <div className="mini-room" style={{ background: color }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/art/sprites/${p.sprite}.webp`} alt="" style={{ width: p.seat.w * 2.2 }} />
+        <img src={`/art/sprites/${p.portrait}.webp`} alt="" style={{ width: 158 }} />
       </div>
       <div className="identity">
         <h2>{p.name}</h2>
-        <p>{p.role} · {CITIES[p.city].name}</p>
+        <p>{p.role ?? "Role coming soon"} · {CITIES[p.city].name}</p>
         <div className="tags">
           <span className="team-label static"><i style={{ background: color }} />{p.team.toUpperCase()}</span>
-          <span className="lob-tag static" style={{ color: LOB_COLORS[p.lob], borderColor: LOB_COLORS[p.lob] }}>
-            <i style={{ background: LOB_COLORS[p.lob] }} />{p.lob.toUpperCase()} · LOB
-          </span>
-          {p.isNew && <span className="name-tag static new-joiner"><b className="new">NEW</b>joined recently</span>}
         </div>
       </div>
       <div className="quip">
         <span className="eyebrow electric">UNOFFICIAL TITLE</span>
-        <h3>{p.title}</h3>
-        <p>&ldquo;{p.quip}&rdquo;</p>
+        <h3>{p.title ?? "To be decided"}</h3>
+        <p>{p.quip ? <>&ldquo;{p.quip}&rdquo;</> : <>Polly hasn&apos;t interviewed {first} yet. Check back soon.</>}</p>
       </div>
       <dl className="facts">
-        <div><dt>JOINED</dt><dd>{p.joined}</dd></div>
-        <div><dt>FAV DISH</dt><dd>{CITIES[p.city].dish}</dd></div>
-        <div><dt>ASK ME ABOUT</dt><dd>{p.askMe}</dd></div>
+        <div><dt>CITY</dt><dd>{CITIES[p.city].name}</dd></div>
+        <div><dt>FAV DISH HERE</dt><dd>{CITIES[p.city].dish}</dd></div>
       </dl>
-      <div className="links">
-        <a className="link-card" href="#" onClick={(e) => e.preventDefault()}>LinkedIn →<small>coming soon</small></a>
-        <a className="link-card" href="#" onClick={(e) => e.preventDefault()}>Say hi →<small>on Slack</small></a>
-      </div>
     </>
   );
 }

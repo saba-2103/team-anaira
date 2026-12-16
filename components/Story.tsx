@@ -15,7 +15,11 @@ export default function Story({ onClose }: { onClose: () => void }) {
     <motion.div className="story" role="dialog" aria-modal="true" aria-label="About Anaira"
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="story-scrim" onClick={onClose} />
-      <motion.div className="story-box" initial={{ y: 40 }} animate={{ y: 0 }}>
+      <motion.div className="story-card" initial={{ y: 40 }} animate={{ y: 0 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <motion.img key={step.img} src={`/art/story/${step.img}.webp`} alt="" className="story-scene" width={640} height={320}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} />
+        <div className="story-box">
         <motion.img key={step.face} src={`/art/sprites/polly_${step.face}.webp`} alt="" className="story-polly"
           initial={{ scale: 0.9 }} animate={{ scale: 1 }} />
         <div className="story-text">
@@ -25,6 +29,7 @@ export default function Story({ onClose }: { onClose: () => void }) {
             {i > 0 && <button className="next" onClick={() => setI(i - 1)}>[ ◂ back ]</button>}
             <button className="next primary" onClick={next} autoFocus>[ {last ? "done ✓" : "next ▸"} ]</button>
           </div>
+        </div>
         </div>
       </motion.div>
     </motion.div>

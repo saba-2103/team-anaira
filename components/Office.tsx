@@ -54,31 +54,6 @@ export default function Office() {
 
   return (
     <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <span className="wordmark">Anaira</span>
-          <span className="eyebrow">THE OFFICE · v0.1</span>
-        </div>
-        <nav className="cities" aria-label="Choose a city">
-          {CITY_ORDER.map((id, i) => (
-            <button key={id} className={`chip ${id === city ? "active" : ""}`} aria-pressed={id === city}
-              onClick={() => go(id, i > CITY_ORDER.indexOf(city) ? 1 : -1)}>
-              <span className="code">{CITIES[id].code}</span><span className="label">{CITIES[id].name}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="actions">
-          <button className="hud" onClick={() => { setDirectory(true); play("blip"); }}><span className="glyph">▦</span><span className="label">Directory</span></button>
-          <button className="hud" onClick={() => { setStory(true); play("blip"); }}><span className="glyph">✦</span><span className="label">Know more</span></button>
-          <button className="hud icon" onClick={toggleSound} aria-label={sound ? "Turn sound off" : "Turn sound on"} aria-pressed={sound}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 9v6h4l5 4V5L8 9H4z" />
-              {sound ? <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /> : <path d="M17 9l5 6M22 9l-5 6" />}
-            </svg>
-          </button>
-        </div>
-      </header>
-
       <main className="viewport">
         <AnimatePresence initial={false} custom={dir} mode="popLayout">
           <motion.div key={city} className="floor" custom={dir}
@@ -86,10 +61,11 @@ export default function Office() {
             animate={reduce ? { opacity: 1 } : { x: 0 }}
             exit={reduce ? { opacity: 0 } : { x: `${-dir * 100}%` }}
             transition={{ duration: reduce ? 0.2 : 0.6, ease: [0.65, 0, 0.35, 1] }}>
-            <Room city={CITIES[city]} people={PEOPLE.filter((p) => p.city === city)}
+            <Room city={CITIES[city]} people={PEOPLE.filter((p) => p.city === city)} sound={sound}
               selectedId={panel?.kind === "person" ? panel.person.id : undefined}
               onPerson={openPerson} onHiring={() => { setPanel({ kind: "hiring" }); play("open"); }}
-              onDoor={(side) => go(side === "left" ? CITIES[city].left : CITIES[city].right, side === "left" ? -1 : 1)} />
+              onCity={go} onDirectory={() => { setDirectory(true); play("blip"); }}
+              onStory={() => { setStory(true); play("blip"); }} onSound={toggleSound} />
           </motion.div>
         </AnimatePresence>
       </main>

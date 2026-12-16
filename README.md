@@ -15,7 +15,7 @@ npm run build   # production build
 ## Stack
 
 - Next.js (App Router) + React + TypeScript
-- Room is DOM on top of a pointillist room image; people are absolutely positioned sprite buttons on a fixed 1440×900 stage that scales to fit
+- Room is DOM on top of a pointillist room image (1680×1200 stage, scaled to the window width). The back wall is the navbar: brand, city lift panel, sound, who's who board, story poster
 - Motion for city transitions, panels, walkers and Polly
 - Howler.js for sound effects (off by default)
 - Fonts via Fontsource: Instrument Serif, Poppins, JetBrains Mono
@@ -29,8 +29,8 @@ npm run build   # production build
 | `components/ProfilePanel.tsx` | Person profile and the open-desk panel |
 | `components/Directory.tsx` | Searchable people list with city filter |
 | `components/Story.tsx` | "Know more" story told by Polly |
-| `public/art/` | Room art (WebP) and sprites |
-| `tools/art/` | Python (Pillow + NumPy) generators for the room art and sprites: `python3 render_all.py` |
+| `public/art/` | Room art, story scenes and sprites (WebP) |
+| `tools/art/` | Python (Pillow + NumPy) art generators: `room2.py` (rooms), `story.py` (Know more scenes), `render_all.py` (sprites) |
 
 ## Keyboard
 
