@@ -21,7 +21,7 @@ function useFit(ref: React.RefObject<HTMLDivElement | null>) {
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
       // Phones: keep the room readable and let it scroll sideways.
-      setScale(width < 860 ? Math.min(height / STAGE.h, 0.75) : Math.min(width / STAGE.w, height / STAGE.h));
+      setScale(width < 640 ? Math.min(height / STAGE.h, 0.75) : Math.min(width / STAGE.w, height / STAGE.h));
       requestAnimationFrame(() => { el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; });
     });
     ro.observe(el);
