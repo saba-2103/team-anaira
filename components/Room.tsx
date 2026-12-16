@@ -1,7 +1,12 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { useLife, type Act } from "./useLife";
+import { makeMx, seatGroup, type Layout } from "@/data/layout";
+import ROOM_ART from "@/data/roomArt.json";
+
+type Piece = { id: string; src: string; x: number; y: number; w: number; h: number; gx: number; anchor: string };
+const ART = ROOM_ART as Record<string, Piece[]>;
 import { BAYS, City, CITIES, CITY_ORDER, CityId, dirTo, HIRING, Person, Pet, POLLY_INTRO, STAGE, TEAM_COLORS } from "@/data/office";
 import { play } from "./sound";
 
@@ -20,31 +25,35 @@ type Props = {
   onSound: () => void;
 };
 
-// The whole room fits the window (no scrolling). Phones keep the room readable and scroll sideways.
+// The room fills the window: height fits, and the room widens to fill the width (see data/layout.ts).
+// Narrow/portrait screens keep the base room and scroll sideways.
 function useFit(ref: React.RefObject<HTMLDivElement | null>) {
-  const [scale, setScale] = useState(1);
+  const [fit, setFit] = useState({ scale: 1, W: STAGE.w as number });
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
       const phone = width < 640 || width / height < 1.1;
-      setScale(phone ? Math.min(height / STAGE.h, 0.9) : Math.min(width / STAGE.w, height / STAGE.h));
+      if (phone) setFit({ scale: Math.min(height / STAGE.h, 0.9), W: STAGE.w });
+      else if (width / height >= STAGE.w / STAGE.h) { const scale = height / STAGE.h; setFit({ scale, W: Math.round(width / scale) }); }
+      else setFit({ scale: width / STAGE.w, W: STAGE.w });
       if (phone) requestAnimationFrame(() => { el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; });
     });
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);
-  return scale;
+  return fit;
 }
 
 
 export default function Room(props: Props) {
   const { city, people, pets, teams, selectedId, sound, onPerson, onHiring, onCity, onDirectory, onStory, onSound } = props;
   const wrap = useRef<HTMLDivElement>(null);
-  const scale = useFit(wrap);
+  const { scale, W } = useFit(wrap);
+  const L = useMemo(() => makeMx(W), [W]);
   const reduce = useReducedMotion();
-  const acts = useLife(people, !reduce);
+  const acts = useLife(people, !reduce, L);
   const [intro, setIntro] = useState(-1);
 
   useEffect(() => {
@@ -62,10 +71,18 @@ export default function Room(props: Props) {
 
   return (
     <div className="stage-wrap" ref={wrap}>
-      <div className="stage-sizer" style={{ width: STAGE.w * scale, height: STAGE.h * scale }}>
-        <div className="stage" style={{ width: STAGE.w, height: STAGE.h, transform: `scale(${scale})` }}>
+      <div className="stage-sizer" style={{ width: W * scale, height: STAGE.h * scale }}>
+        <div className="stage" style={{ width: W, height: STAGE.h, transform: `scale(${scale})` }}>
+          <div className="room-floor" role="img" aria-label={`${city.name} office: team bays, kitchen, lounge and a window onto the city`} style={{ width: W, height: STAGE.h }} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="room-art" src={`/art/rooms/${city.id}.webp`} alt={`${city.name} office: team bays, kitchen, lounge and a window onto the city`} width={STAGE.w} height={STAGE.h} />
+          <img className="room-piece" src="/art/room/shared/wallL.webp" alt="" style={{ left: 0, top: 212, width: 36, height: STAGE.h - 212 }} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="room-piece" src="/art/room/shared/wallR.webp" alt="" style={{ left: W - 36, top: 212, width: 36, height: STAGE.h - 212 }} />
+          {[...ART.shared, ...ART[city.id]].map((a) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={a.id} className="room-piece" src={a.src} alt="" width={a.w} height={a.h}
+              style={{ left: a.anchor === "left" ? a.x : a.anchor === "right" ? a.x + L.E : a.x + L.dx(a.gx), top: a.y }} />
+          ))}
 
           {/* The back wall is the navbar. Left: brand + city lift panel. */}
           <nav className="wall-brand" style={{ left: 24, top: 22 }} aria-label="Anaira office">
@@ -90,11 +107,11 @@ export default function Room(props: Props) {
           </nav>
 
           {/* Right: notice board (directory) and story poster. */}
-          <button className="corkboard" style={{ left: 1556, top: 22 }} onClick={onDirectory}>
+          <button className="corkboard" style={{ left: 1556 + L.E, top: 22 }} onClick={onDirectory}>
             <span className="pins"><i /><i /><i /><i /><i /><i /></span>
             WHO&apos;S WHO
           </button>
-          <button className="poster" style={{ left: 1556, top: 114 }} onClick={onStory}>
+          <button className="poster" style={{ left: 1556 + L.E, top: 114 }} onClick={onStory}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/art/sprites/polly_wink.webp" alt="" width={26} height={30} />
             <span>OUR<br />STORY</span>
@@ -102,7 +119,7 @@ export default function Room(props: Props) {
 
 
           {BAYS.map(([x, y], b) => teams[b] && (
-            <div key={b} className="team-label" style={{ left: x + 8, top: y + 160 }}>
+            <div key={b} className="team-label" style={{ left: x + 8 + L.dx(x + 117.5), top: y + 160 }}>
               <i style={{ background: TEAM_COLORS[b] }} />BAY 0{b + 1} · {teams[b].toUpperCase()}
             </div>
           ))}
@@ -111,25 +128,25 @@ export default function Room(props: Props) {
           {(["left", "right"] as const).map((side) => {
             const to = CITIES[side === "left" ? city.left : city.right];
             return (
-              <button key={side} className="signpost" style={{ left: side === "left" ? 116 : STAGE.w - 284, top: 410 }}
+              <button key={side} className="signpost" style={{ left: side === "left" ? 116 + L.dx(200) : 1396 + L.dx(1480), top: 410 }}
                 onClick={() => onCity(to.id, side === "left" ? -1 : 1)} aria-label={`Walk to ${to.name}`} title={`Walk to ${to.name}`} />
             );
           })}
 
-          {people.map((p) => <Actor key={p.id} p={p} act={acts[p.id]} selected={p.id === selectedId} onClick={() => onPerson(p)} />)}
+          {people.map((p) => <Actor key={p.id} p={p} L={L} act={acts[p.id]} selected={p.id === selectedId} onClick={() => onPerson(p)} />)}
           {people.flatMap((o) => pets.filter((pet) => pet.ownerId === o.id).map((pet, k) => (
-            <PetActor key={pet.id} pet={pet} owner={o} act={acts[o.id]} k={k} />
+            <PetActor key={pet.id} pet={pet} owner={o} L={L} act={acts[o.id]} k={k} />
           )))}
 
-          <button className="name-tag hiring" style={{ left: hx + 170, top: hy + 132 }} onClick={onHiring}>+ Your desk here</button>
+          <button className="name-tag hiring" style={{ left: hx + 170 + L.dx(hx + 117.5), top: hy + 132 }} onClick={onHiring}>+ Your desk here</button>
 
-          <button className="polly float" style={{ left: 810, top: 462 }} onClick={() => (intro >= 0 ? nextIntro() : (setIntro(0), play("blip")))}
+          <button className="polly float" style={{ left: 810 + L.dx(860), top: 462 }} onClick={() => (intro >= 0 ? nextIntro() : (setIntro(0), play("blip")))}
             aria-label="Polly, your guide">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/art/sprites/polly_${face}.webp`} alt="" width={80} height={92} />
           </button>
           {intro >= 0 && (
-            <div className="bubble" style={{ left: 898, top: 522 }} role="dialog" aria-label="Polly says">
+            <div className="bubble" style={{ left: 898 + L.dx(860), top: 522 }} role="dialog" aria-label="Polly says">
               <div className="speaker">POLLY</div>
               <p>{POLLY_INTRO[intro].text}</p>
               <button className="next" onClick={nextIntro}>[ {intro + 1 < POLLY_INTRO.length ? "next ▸" : "got it ✓"} ]</button>
@@ -148,9 +165,9 @@ const POSE = {
   lounge: { w: 84, h: 80, ax: 42, ay: 72 },
 };
 
-function Actor({ p, act, selected, onClick }: { p: Person; act?: Act; selected: boolean; onClick: () => void }) {
+function Actor({ p, L, act, selected, onClick }: { p: Person; L: Layout; act?: Act; selected: boolean; onClick: () => void }) {
   const atHome = !act || act.pose === "home";
-  const { seat } = p;
+  const seat = { ...p.seat, x: p.seat.x + L.dx(seatGroup(p.seat, p.bay)) };
   const box = atHome ? { w: seat.w, h: seat.h, x: seat.x, y: seat.y } : { w: POSE[act.pose as keyof typeof POSE].w, h: POSE[act.pose as keyof typeof POSE].h,
     x: act.fx - POSE[act.pose as keyof typeof POSE].ax, y: act.fy - POSE[act.pose as keyof typeof POSE].ay };
   const src = atHome ? p.sprite : act.pose === "lounge" ? `lounge${p.look}` : `walk${p.look}`;
@@ -171,11 +188,12 @@ function Actor({ p, act, selected, onClick }: { p: Person; act?: Act; selected: 
 const PET_W = 56, PET_H = 44;
 
 // A pet sits beside its owner, and trails them a step behind whenever they get up.
-function PetActor({ pet, owner, act, k }: { pet: Pet; owner: Person; act?: Act; k: number }) {
-  const { seat } = owner;
+function PetActor({ pet, owner, L, act, k }: { pet: Pet; owner: Person; L: Layout; act?: Act; k: number }) {
+  const shift = L.dx(seatGroup(owner.seat, owner.bay));
+  const seat = { ...owner.seat, x: owner.seat.x + shift };
   let fx: number, fy: number, face: number;
   if (!act || act.pose === "home") {
-    const leftOfOwner = seat.kind !== "walk" && seat.kind !== "lounge" && seat.x < BAYS[owner.bay][0] + 100;
+    const leftOfOwner = seat.kind !== "walk" && seat.kind !== "lounge" && owner.seat.x < BAYS[owner.bay][0] + 100;
     fx = leftOfOwner ? seat.x - PET_W / 2 + 6 - k * 30 : seat.x + seat.w + PET_W / 2 - 8 + k * 30;
     fy = seat.y + seat.h + (seat.kind === "front" ? 6 : -4);
     face = leftOfOwner ? 1 : -1;

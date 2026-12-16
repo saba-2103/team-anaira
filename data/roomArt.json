@@ -1,0 +1,510 @@
+{
+"shared": [
+{
+"id": "shelfwall",
+"src": "/art/room/shared/shelfwall.webp",
+"x": 242.0,
+"y": 42.0,
+"w": 185.5,
+"h": 133.5,
+"gx": 334,
+"anchor": "map"
+},
+{
+"id": "motor",
+"src": "/art/room/shared/motor.webp",
+"x": 243.0,
+"y": 39.0,
+"w": 183.0,
+"h": 115.0,
+"gx": 334,
+"anchor": "map"
+},
+{
+"id": "clock",
+"src": "/art/room/shared/clock.webp",
+"x": 871.0,
+"y": 44.0,
+"w": 32.0,
+"h": 32.5,
+"gx": 886,
+"anchor": "map"
+},
+{
+"id": "doorL",
+"src": "/art/room/shared/doorL.webp",
+"x": 0.0,
+"y": 394.5,
+"w": 101.5,
+"h": 212.5,
+"gx": 0,
+"anchor": "left"
+},
+{
+"id": "doorR",
+"src": "/art/room/shared/doorR.webp",
+"x": 1580.0,
+"y": 394.0,
+"w": 100.0,
+"h": 212.5,
+"gx": 1680,
+"anchor": "right"
+},
+{
+"id": "holo0",
+"src": "/art/room/shared/holo0.webp",
+"x": 158.0,
+"y": 231.5,
+"w": 132.5,
+"h": 160.5,
+"gx": 224,
+"anchor": "map"
+},
+{
+"id": "holo1",
+"src": "/art/room/shared/holo1.webp",
+"x": 1390.0,
+"y": 230.0,
+"w": 132.0,
+"h": 161.5,
+"gx": 1456,
+"anchor": "map"
+},
+{
+"id": "holo2",
+"src": "/art/room/shared/holo2.webp",
+"x": 157.5,
+"y": 690.0,
+"w": 132.5,
+"h": 160.0,
+"gx": 224,
+"anchor": "map"
+},
+{
+"id": "holo3",
+"src": "/art/room/shared/holo3.webp",
+"x": 1390.0,
+"y": 689.5,
+"w": 132.0,
+"h": 160.5,
+"gx": 1456,
+"anchor": "map"
+},
+{
+"id": "bay0",
+"src": "/art/room/shared/bay0.webp",
+"x": 308.0,
+"y": 327.5,
+"w": 239.5,
+"h": 185.0,
+"gx": 427.5,
+"anchor": "map"
+},
+{
+"id": "bay1",
+"src": "/art/room/shared/bay1.webp",
+"x": 582.5,
+"y": 326.0,
+"w": 246.5,
+"h": 187.0,
+"gx": 702.5,
+"anchor": "map"
+},
+{
+"id": "bay2",
+"src": "/art/room/shared/bay2.webp",
+"x": 857.5,
+"y": 327.0,
+"w": 239.5,
+"h": 185.5,
+"gx": 977.5,
+"anchor": "map"
+},
+{
+"id": "bay3",
+"src": "/art/room/shared/bay3.webp",
+"x": 1132.5,
+"y": 325.5,
+"w": 246.5,
+"h": 187.0,
+"gx": 1252.5,
+"anchor": "map"
+},
+{
+"id": "bay4",
+"src": "/art/room/shared/bay4.webp",
+"x": 307.5,
+"y": 636.5,
+"w": 240.5,
+"h": 187.0,
+"gx": 427.5,
+"anchor": "map"
+},
+{
+"id": "bay5",
+"src": "/art/room/shared/bay5.webp",
+"x": 1133.5,
+"y": 634.5,
+"w": 245.0,
+"h": 188.5,
+"gx": 1252.5,
+"anchor": "map"
+},
+{
+"id": "lounge",
+"src": "/art/room/shared/lounge.webp",
+"x": 565.5,
+"y": 542.5,
+"w": 585.5,
+"h": 318.0,
+"gx": 860,
+"anchor": "map"
+},
+{
+"id": "coolerL",
+"src": "/art/room/shared/coolerL.webp",
+"x": 71.5,
+"y": 663.5,
+"w": 40.0,
+"h": 89.0,
+"gx": 92,
+"anchor": "map"
+},
+{
+"id": "coolerR",
+"src": "/art/room/shared/coolerR.webp",
+"x": 1568.5,
+"y": 663.5,
+"w": 41.0,
+"h": 89.0,
+"gx": 1588,
+"anchor": "map"
+},
+{
+"id": "pingpong",
+"src": "/art/room/shared/pingpong.webp",
+"x": 434.0,
+"y": 953.0,
+"w": 262.5,
+"h": 160.0,
+"gx": 565,
+"anchor": "map"
+},
+{
+"id": "carrom",
+"src": "/art/room/shared/carrom.webp",
+"x": 928.0,
+"y": 977.5,
+"w": 303.5,
+"h": 137.0,
+"gx": 1080,
+"anchor": "map"
+},
+{
+"id": "shelfL",
+"src": "/art/room/shared/shelfL.webp",
+"x": 87.0,
+"y": 1077.5,
+"w": 157.5,
+"h": 58.0,
+"gx": 165,
+"anchor": "map"
+},
+{
+"id": "shelfR",
+"src": "/art/room/shared/shelfR.webp",
+"x": 1437.5,
+"y": 1077.0,
+"w": 155.5,
+"h": 57.5,
+"gx": 1515,
+"anchor": "map"
+},
+{
+"id": "plant0",
+"src": "/art/room/shared/plant0.webp",
+"x": 300.0,
+"y": 189.0,
+"w": 84.5,
+"h": 78.0,
+"gx": 342,
+"anchor": "map"
+},
+{
+"id": "plant1",
+"src": "/art/room/shared/plant1.webp",
+"x": 154.0,
+"y": 217.0,
+"w": 44.5,
+"h": 63.0,
+"gx": 176,
+"anchor": "map"
+},
+{
+"id": "plant2",
+"src": "/art/room/shared/plant2.webp",
+"x": 1469.0,
+"y": 214.5,
+"w": 69.5,
+"h": 65.0,
+"gx": 1504,
+"anchor": "map"
+},
+{
+"id": "plant3",
+"src": "/art/room/shared/plant3.webp",
+"x": 151.0,
+"y": 843.5,
+"w": 50.0,
+"h": 69.5,
+"gx": 176,
+"anchor": "map"
+},
+{
+"id": "plant4",
+"src": "/art/room/shared/plant4.webp",
+"x": 1465.5,
+"y": 841.0,
+"w": 77.5,
+"h": 72.0,
+"gx": 1504,
+"anchor": "map"
+},
+{
+"id": "plant5",
+"src": "/art/room/shared/plant5.webp",
+"x": 45.0,
+"y": 264.0,
+"w": 71.0,
+"h": 65.0,
+"gx": 80,
+"anchor": "map"
+},
+{
+"id": "plant6",
+"src": "/art/room/shared/plant6.webp",
+"x": 1578.0,
+"y": 266.5,
+"w": 44.5,
+"h": 62.5,
+"gx": 1600,
+"anchor": "map"
+},
+{
+"id": "plant7",
+"src": "/art/room/shared/plant7.webp",
+"x": 257.5,
+"y": 1106.0,
+"w": 85.0,
+"h": 80.0,
+"gx": 300,
+"anchor": "map"
+},
+{
+"id": "plant8",
+"src": "/art/room/shared/plant8.webp",
+"x": 777.5,
+"y": 1137.0,
+"w": 45.5,
+"h": 63.0,
+"gx": 800,
+"anchor": "map"
+},
+{
+"id": "plant9",
+"src": "/art/room/shared/plant9.webp",
+"x": 1288.5,
+"y": 1117.0,
+"w": 83.5,
+"h": 77.5,
+"gx": 1330,
+"anchor": "map"
+},
+{
+"id": "plant10",
+"src": "/art/room/shared/plant10.webp",
+"x": 739.5,
+"y": 930.0,
+"w": 41.5,
+"h": 57.0,
+"gx": 760,
+"anchor": "map"
+},
+{
+"id": "plant11",
+"src": "/art/room/shared/plant11.webp",
+"x": 57.0,
+"y": 1147.0,
+"w": 45.5,
+"h": 53.0,
+"gx": 80,
+"anchor": "map"
+},
+{
+"id": "plant12",
+"src": "/art/room/shared/plant12.webp",
+"x": 1565.5,
+"y": 1144.5,
+"w": 70.0,
+"h": 55.5,
+"gx": 1600,
+"anchor": "map"
+}
+],
+"bengaluru": [
+{
+"id": "window",
+"src": "/art/room/bengaluru/window.webp",
+"x": 434.0,
+"y": 17.5,
+"w": 441.0,
+"h": 175.0,
+"gx": 654,
+"anchor": "map"
+},
+{
+"id": "kitchen",
+"src": "/art/room/bengaluru/kitchen.webp",
+"x": 903.0,
+"y": 0.5,
+"w": 522.5,
+"h": 319.0,
+"gx": 1160,
+"anchor": "map"
+},
+{
+"id": "menu",
+"src": "/art/room/bengaluru/menu.webp",
+"x": 1345.0,
+"y": 29.0,
+"w": 199.0,
+"h": 121.0,
+"gx": 1444,
+"anchor": "map"
+},
+{
+"id": "signL",
+"src": "/art/room/bengaluru/signL.webp",
+"x": 112.0,
+"y": 416.5,
+"w": 176.0,
+"h": 209.5,
+"gx": 200,
+"anchor": "map"
+},
+{
+"id": "signR",
+"src": "/art/room/bengaluru/signR.webp",
+"x": 1392.0,
+"y": 418.0,
+"w": 176.0,
+"h": 208.0,
+"gx": 1480,
+"anchor": "map"
+}
+],
+"mumbai": [
+{
+"id": "window",
+"src": "/art/room/mumbai/window.webp",
+"x": 434.0,
+"y": 17.5,
+"w": 441.0,
+"h": 175.0,
+"gx": 654,
+"anchor": "map"
+},
+{
+"id": "kitchen",
+"src": "/art/room/mumbai/kitchen.webp",
+"x": 903.0,
+"y": 0.5,
+"w": 523.0,
+"h": 319.0,
+"gx": 1160,
+"anchor": "map"
+},
+{
+"id": "menu",
+"src": "/art/room/mumbai/menu.webp",
+"x": 1345.0,
+"y": 29.0,
+"w": 199.0,
+"h": 121.0,
+"gx": 1444,
+"anchor": "map"
+},
+{
+"id": "signL",
+"src": "/art/room/mumbai/signL.webp",
+"x": 112.0,
+"y": 416.5,
+"w": 176.0,
+"h": 209.5,
+"gx": 200,
+"anchor": "map"
+},
+{
+"id": "signR",
+"src": "/art/room/mumbai/signR.webp",
+"x": 1392.0,
+"y": 418.0,
+"w": 176.0,
+"h": 208.0,
+"gx": 1480,
+"anchor": "map"
+}
+],
+"pune": [
+{
+"id": "window",
+"src": "/art/room/pune/window.webp",
+"x": 434.0,
+"y": 17.5,
+"w": 441.0,
+"h": 175.0,
+"gx": 654,
+"anchor": "map"
+},
+{
+"id": "kitchen",
+"src": "/art/room/pune/kitchen.webp",
+"x": 903.0,
+"y": 0.5,
+"w": 522.5,
+"h": 318.5,
+"gx": 1160,
+"anchor": "map"
+},
+{
+"id": "menu",
+"src": "/art/room/pune/menu.webp",
+"x": 1345.0,
+"y": 29.0,
+"w": 199.0,
+"h": 121.0,
+"gx": 1444,
+"anchor": "map"
+},
+{
+"id": "signL",
+"src": "/art/room/pune/signL.webp",
+"x": 112.0,
+"y": 416.5,
+"w": 176.0,
+"h": 209.5,
+"gx": 200,
+"anchor": "map"
+},
+{
+"id": "signR",
+"src": "/art/room/pune/signR.webp",
+"x": 1392.0,
+"y": 418.0,
+"w": 176.0,
+"h": 208.0,
+"gx": 1480,
+"anchor": "map"
+}
+]
+}

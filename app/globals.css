@@ -189,3 +189,5 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 /* Custom "know more" cursor on people */
 .person { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22112%22%20height%3D%2234%22%20viewBox%3D%220%200%20112%2034%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%225%22%20r%3D%224%22%20fill%3D%22%2346C6F0%22%20stroke%3D%22%23000030%22%20stroke-width%3D%221.5%22/%3E%3Crect%20x%3D%2210%22%20y%3D%229%22%20width%3D%22100%22%20height%3D%2223%22%20rx%3D%2211.5%22%20fill%3D%22%23000030%22/%3E%3Ctext%20x%3D%2260%22%20y%3D%2224.5%22%20text-anchor%3D%22middle%22%20font-family%3D%22ui-monospace%2C%20Menlo%2C%20monospace%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20letter-spacing%3D%221%22%20fill%3D%22%23FFFFFF%22%3EKNOW%20MORE%3C/text%3E%3C/svg%3E") 5 5, pointer; }
 @media (prefers-reduced-motion: reduce) { .hop, .float { animation: none; } }
+.room-floor { left: 0; top: 0; background: url("/art/room/shared/tile.webp") repeat-x 0 0 / 480px 1200px; }
+.room-piece { pointer-events: none; user-select: none; }
