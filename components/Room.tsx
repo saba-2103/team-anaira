@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { useLife, type Act } from "./useLife";
-import { BAYS, City, CITIES, CITY_ORDER, CityId, HIRING, Person, Pet, POLLY_INTRO, STAGE, TEAM_COLORS } from "@/data/office";
+import { BAYS, City, CITIES, CITY_ORDER, CityId, dirTo, HIRING, Person, Pet, POLLY_INTRO, STAGE, TEAM_COLORS } from "@/data/office";
 import { play } from "./sound";
 
 type Props = {
@@ -59,7 +59,6 @@ export default function Room(props: Props) {
 
   const [hx, hy] = BAYS[HIRING.bay];
   const face = intro >= 0 ? POLLY_INTRO[intro].face : "happy";
-  const idx = CITY_ORDER.indexOf(city.id);
 
   return (
     <div className="stage-wrap" ref={wrap}>
@@ -74,9 +73,9 @@ export default function Room(props: Props) {
             <div className="eyebrow">THE OFFICE · v0.2</div>
             <div className="wall-controls">
             <div className="lift" role="group" aria-label="Choose a city">
-              {CITY_ORDER.map((id, i) => (
+              {CITY_ORDER.map((id) => (
                 <button key={id} className={id === city.id ? "on" : ""} aria-pressed={id === city.id} title={CITIES[id].name}
-                  onClick={() => onCity(id, i > idx ? 1 : -1)}>
+                  onClick={() => onCity(id, dirTo(city.id, id))}>
                   {CITIES[id].code}
                 </button>
               ))}

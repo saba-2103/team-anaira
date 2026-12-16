@@ -40,6 +40,8 @@ export const CITIES: Record<CityId, City> = {
   pune: { id: "pune", name: "Pune", code: "PUN", left: "bengaluru", right: "mumbai", dish: "Misal pav", side: "+ masala chai" },
 };
 export const CITY_ORDER: CityId[] = ["bengaluru", "mumbai", "pune"];
+// Slide direction for a city change: the left neighbour comes in from the left, anything else from the right.
+export const dirTo = (from: CityId, to: CityId) => (CITIES[from].left === to ? -1 : 1);
 
 export const TEAM_COLORS = ["#B9B2F4", "#9EDCC2", "#FFC39E", "#A9CBFF", "#FFE08A", "#F5B3C6"];
 export const LOB_COLORS: Record<Lob, string> = { motor: "#1491FF", health: "#E5484D", life: "#12A37F", credit: "#E8722A" };
