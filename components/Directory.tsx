@@ -1,16 +1,16 @@
 "use client";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { CITIES, CITY_ORDER, CityId, PEOPLE, Person, TEAM_COLORS } from "@/data/office";
+import { CITIES, CITY_ORDER, CityId, Person, TEAM_COLORS } from "@/data/office";
 
-export default function Directory({ current, onPick, onClose }: { current: CityId; onPick: (p: Person) => void; onClose: () => void }) {
+export default function Directory({ people, current, onPick, onClose }: { people: Person[]; current: CityId; onPick: (p: Person) => void; onClose: () => void }) {
   const [q, setQ] = useState("");
   const [city, setCity] = useState<CityId | "all">(current);
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return PEOPLE.filter((p) => (city === "all" || p.city === city) &&
+    return people.filter((p) => (city === "all" || p.city === city) &&
       (!s || `${p.name} ${p.team} ${p.role ?? ""}`.toLowerCase().includes(s)));
-  }, [q, city]);
+  }, [q, city, people]);
 
   return (
     <>

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CITIES, CITY_ORDER, CityId, PEOPLE, Person } from "@/data/office";
+import { CITIES, CITY_ORDER, CityId, Person } from "@/data/office";
 import Room from "./Room";
 import ProfilePanel from "./ProfilePanel";
 import Directory from "./Directory";
@@ -10,7 +10,7 @@ import { play, setSoundEnabled } from "./sound";
 
 export type Panel = { kind: "person"; person: Person } | { kind: "hiring" } | null;
 
-export default function Office() {
+export default function Office({ people, bayTeams }: { people: Person[]; bayTeams: Record<CityId, string[]> }) {
   const [city, setCity] = useState<CityId>("bengaluru");
   const [dir, setDir] = useState(1);
   const [panel, setPanel] = useState<Panel>(null);
@@ -61,7 +61,7 @@ export default function Office() {
             animate={reduce ? { opacity: 1 } : { x: 0 }}
             exit={reduce ? { opacity: 0 } : { x: `${-dir * 100}%` }}
             transition={{ duration: reduce ? 0.2 : 0.6, ease: [0.65, 0, 0.35, 1] }}>
-            <Room city={CITIES[city]} people={PEOPLE.filter((p) => p.city === city)} sound={sound}
+            <Room city={CITIES[city]} people={people.filter((p) => p.city === city && p.sprite)} teams={bayTeams[city]} sound={sound}
               selectedId={panel?.kind === "person" ? panel.person.id : undefined}
               onPerson={openPerson} onHiring={() => { setPanel({ kind: "hiring" }); play("open"); }}
               onCity={go} onDirectory={() => { setDirectory(true); play("blip"); }}
@@ -72,7 +72,7 @@ export default function Office() {
 
       <AnimatePresence>
         {panel && <ProfilePanel key="panel" panel={panel} onClose={() => setPanel(null)} />}
-        {directory && <Directory key="dir" current={city} onPick={openPerson} onClose={() => setDirectory(false)} />}
+        {directory && <Directory key="dir" people={people} current={city} onPick={openPerson} onClose={() => setDirectory(false)} />}
         {story && <Story key="story" onClose={() => setStory(false)} />}
       </AnimatePresence>
     </div>

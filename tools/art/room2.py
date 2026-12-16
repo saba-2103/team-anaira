@@ -37,7 +37,6 @@ def kitchen2(c,city,x0=910):
     for k in range(5): c.r(x0+6+k*84,166,76,28,'#EBD2B2',rad=3); c.r(x0+36+k*84,170,16,3,'#B98858',rad=1)
     c.r(x0+20,112,44,36,'#2B3566',rad=6); c.r(x0+30,120,24,10,'#46C6F0',rad=2); c.r(x0+80,124,22,24,'#E5484D',rad=8); c.r(x0+300,118,40,30,'#FFFFFF',rad=4,o='#C9D0DE',ow=1.5)
     plant(c,x0+390,128,.6,1)
-    c.r(1346,30,196,118,'#2B3566',rad=8,o='#C99A6B',ow=4)   # menu board (text is DOM)
     for lx in (x0+170,x0+300,x0+430):
         c.l([(lx,0),(lx,196)],'#C9D0DE',1.2); c.p([(lx-16,214),(lx+16,214),(lx+8,198),(lx-8,198)],'#2B3566'); c.glow(lx,222,30,16,'#FFE6A8',110,10)
     ix=x0+120
@@ -48,22 +47,60 @@ def kitchen2(c,city,x0=910):
 def cooler(c,x,y):
     c.shadow(x,y+44,20,6,60,3); c.r(x-16,y,32,46,'#FFFFFF',rad=4,o='#AEB8CC',ow=1.5)
     c.r(x-12,y-34,24,36,(190,225,255,200),rad=8,o='#9CC0F2',ow=1.5); c.r(x-4,y+12,8,5,'#46C6F0',rad=1)
+H2=1200
+def pingpong(c,x,y,w=250,h=136):
+    c.rshadow(x,y,w,h,8,60,10,10)
+    for lx in (x+16,x+w-16):
+        for ly in (y+h-4,): c.r(lx-3,ly,6,16,'#8A93A8',rad=2)
+    c.r(x,y,w,h,'#2E7D9A',rad=6,o='#FFFFFF',ow=3); c.l([(x+4,y+h/2),(x+w-4,y+h/2)],'#FFFFFF',1.5)
+    c.r(x+w/2-3,y-6,6,h+12,'#E9ECF2',rad=2); c.l([(x+w/2,y-6),(x+w/2,y+h+6)],'#AEB8CC',1)
+    c.e(x+50,y+40,14,14,'#E5484D'); c.r(x+44,y+52,12,18,'#C98A4B',rad=3)
+    c.e(x+w-60,y+h-46,14,14,'#000030'); c.r(x+w-66,y+h-34,12,18,'#C98A4B',rad=3)
+    c.e(x+w*.62,y+h*.35,5,5,'#FFFFFF',o='#F2B544',ow=1)
+def carrom(c,cx,cy,s=120):
+    c.e(cx,cy+12,150,60,'#F3E2C9'); c.e(cx,cy+12,136,52,None,o='#E0A45A',ow=3)
+    c.rshadow(cx-s/2,cy-s/2,s,s,6,60,8,8)
+    c.r(cx-s/2,cy-s/2,s,s,'#6B3E26',rad=6); c.r(cx-s/2+10,cy-s/2+10,s-20,s-20,'#F0D9A8',rad=2)
+    for dx in (-1,1):
+        for dy in (-1,1): c.e(cx+dx*(s/2-16),cy+dy*(s/2-16),7,7,'#1B1B2F')
+    c.e(cx,cy,16,16,None,o='#C9361F',ow=1.5); c.e(cx,cy,4,4,'#E5484D')
+    for k,(dx,dy) in enumerate([(-8,-6),(9,-5),(0,10),(-12,8),(12,9),(4,-14)]): c.e(cx+dx,cy+dy,4,4,'#FFFFFF' if k%2 else '#2B3566')
+def shelf(c,x,y):
+    c.rshadow(x,y,150,46,4,50,6,6); c.r(x,y,150,46,'#E3C39C',rad=4,o='#C99A6B',ow=2)
+    cols=['#1491FF','#E5484D','#12A37F','#E8722A','#5B63D6','#F2B544','#2B3566','#9AD07A']
+    for k in range(12): c.r(x+8+k*11,y+8,8,30-(k%3)*4,cols[k%8],rad=1)
+def doorway(c,x,left=True):
+    # opening in the side wall + doormat
+    c.r(x,410,36,170,'#FFFFFF',rad=3); c.r(x+(30 if left else 0),410,6,170,'#D7DBE4')
+    c.r(x+(38 if left else -46),450,44,90,'#E3C39C',rad=6,o='#C99A6B',ow=2)
+def signpost(c,cx,left=True,y=420):
+    bw,bh=168,50; bx=cx-bw/2
+    c.shadow(cx,y+196,30,7,70,4)
+    c.r(cx-8,y+bh-6,16,152,'#C98A4B',rad=3,o='#8A5A30',ow=1.5)
+    for k in range(4): c.l([(cx-4+k*3,y+bh),(cx-4+k*3,y+bh+140)],'#B57A40',1)
+    tip=22
+    pts=[(bx,y+bh/2),(bx+tip,y),(bx+bw,y),(bx+bw,y+bh),(bx+tip,y+bh)] if left else [(bx,y),(bx+bw-tip,y),(bx+bw,y+bh/2),(bx+bw-tip,y+bh),(bx,y+bh)]
+    c.rshadow(bx,y,bw,bh,6,50,6,6)
+    c.p(pts,'#DDA566',o='#8A5A30',ow=2)
+    for k,yy in enumerate(range(int(y+9),int(y+bh-4),9)):
+        x0=bx+tip+6 if left else bx+8; x1=bx+bw-8 if left else bx+bw-tip-6
+        c.l([(x0,yy),(x0+(x1-x0)*.4,yy+1),(x1,yy)],'#C38646',1.2)
 def room2(city):
-    c=C(W2,900,'#FFFFFF')
-    c.vgrad(0,200,W2,700,'#F1F2F5','#E7EAF0')
-    for yy in range(240,900,64): c.l([(36,yy),(W2-36,yy)],'#E2E5EC',1)
-    for xx in range(36,W2-36,96): c.l([(xx,212),(xx,900)],'#E5E8EE',1)
+    c=C(W2,H2,'#FFFFFF')
+    c.vgrad(0,200,W2,H2-200,'#F1F2F5','#E7EAF0')
+    for yy in range(240,H2,64): c.l([(36,yy),(W2-36,yy)],'#E2E5EC',1)
+    for xx in range(36,W2-36,96): c.l([(xx,212),(xx,H2)],'#E5E8EE',1)
     c.vgrad(0,0,W2,212,'#FCFCFB','#F2F2EF')
     for xx in range(0,W2,160): c.l([(xx,12),(xx,204)],'#E9E9E5',1.5)
     c.r(0,0,W2,12,'#E4E7EE'); c.r(40,9,W2-80,3,'#BFD8FF'); c.r(0,200,W2,12,'#C3CADA')
-    c.r(0,212,36,688,'#E8EAEF'); c.r(W2-36,212,36,688,'#E8EAEF'); c.r(34,212,2,688,'#D7DBE4'); c.r(W2-36,212,2,688,'#D7DBE4')
+    c.r(0,212,36,H2-212,'#E8EAEF'); c.r(W2-36,212,36,H2-212,'#E8EAEF'); c.r(34,212,2,H2-212,'#D7DBE4'); c.r(W2-36,212,2,H2-212,'#D7DBE4')
     window2(c,city)
-    c.rshadow(244,40,180,112,8,35,5,4); c.r(244,40,180,112,'#F4F7FF',rad=8,o='#1491FF',ow=2.5)    # motor screen (DOM)
+    c.rshadow(244,40,180,112,8,35,5,4)
     kitchen2(c,city)
     c.r(244,166,180,6,'#C99A6B',rad=2)
     for k,col in enumerate(['#1491FF','#E5484D','#12A37F','#E8722A','#5B63D6']): c.r(256+k*14,146,10,20,col,rad=2)
     c.e(886,60,14,14,'#FFFFFF',o='#2B3566',ow=2.5); c.l([(886,60),(886,51)],'#2B3566',2); c.l([(886,60),(893,63)],'#2B3566',2)
-    door(c,3,True); door(c,W2-33,False)
+    doorway(c,0,True); doorway(c,W2-36,False)
     for k,kind in enumerate(['Motor','Health','Life','Credit']):
         hologram(c,[224,1456,224,1456][k],[350,350,810,810][k],kind)
     xs=[310,585,860,1135]
@@ -71,14 +108,48 @@ def room2(city):
     bay(c,310,640,235,180,TEAMC[4],4); bay(c,1135,640,235,180,TEAMC[5],5)
     lounge(c,590,610,540,230)
     c.e(840,565,70,20,None,o='#BFD8FF',ow=2); c.e(840,565,46,12,None,o='#DCE9FF',ow=1.5)
-    cooler(c,96,640); cooler(c,W2-96,640)
-    for (px,py,s,k) in [(342,232,1.2,1),(176,250,1,0),(1504,250,1,1),(176,880,1.1,0),(1504,880,1.1,1),(80,300,1,1),(W2-80,300,1,0)]: plant(c,px,py,s,k)
+    cooler(c,92,700); cooler(c,W2-92,700)
+    # games corner below the fold
+    pingpong(c,440,960); carrom(c,1080,1040); shelf(c,90,1080); shelf(c,W2-240,1080)
+    for (px,py,s,k) in [(342,232,1.2,1),(176,250,1,0),(1504,250,1,1),(176,880,1.1,0),(1504,880,1.1,1),(80,300,1,1),(W2-80,300,1,0),
+                        (300,1150,1.2,1),(800,1170,1,0),(1330,1160,1.2,1),(760,960,.9,0),(80,1180,1,0),(W2-80,1180,1,1)]: plant(c,px,py,s,k)
     return c
+MONO='/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Bold.ttf'
+SERIF='/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf'
+DISH={'Bengaluru':('Masala dosa','+ filter coffee'),'Mumbai':('Vada pav','+ cutting chai'),'Pune':('Misal pav','+ masala chai')}
+NEXT={'Bengaluru':('Mumbai','Pune'),'Mumbai':('Pune','Bengaluru'),'Pune':('Bengaluru','Mumbai')}
+def signpost_text(c,cx,left,name,y=420):
+    signpost(c,cx,left,y)
+    tx=cx+(10 if left else -10)
+    c.t(tx,y+14,'WALK TO',8,'#7A4A22',MONO,'mm'); c.t(tx,y+32,name.upper(),15,'#4A2A12',MONO,'mm')
+def props(city):
+    c=C(W2,H2)
+    # Motor screen
+    c.r(244,40,180,112,'#0B1446',rad=8,o='#1491FF',ow=3)
+    c.t(256,50,'MOTOR · LIVE',13,'#4FA8FF',MONO)
+    x,y=300,98
+    c.p([(x-44,y+8),(x-40,y-6),(x-22,y-10),(x-10,y-26),(x+18,y-27),(x+32,y-10),(x+44,y-6),(x+46,y+8)],'#46C6F0')
+    c.p([(x-6,y-22),(x+16,y-23),(x+26,y-11),(x-16,y-10)],'#0B1446')
+    for wx in (-26,28): c.e(x+wx,y+9,10,10,'#0B1446'); c.e(x+wx,y+9,6,6,'#FFFFFF')
+    c.l([(x+56,y-6),(x+66,y+4),(x+84,y-16)],'#12A37F',5)
+    c.t(256,124,'1,284 SETTLED',13,'#FFFFFF',MONO)
+    # Menu board
+    d,sd=DISH[city]
+    c.r(1346,30,196,118,'#14213F',rad=8,o='#C99A6B',ow=5)
+    c.t(1360,42,"TODAY'S SPECIAL",11,'#46C6F0',MONO)
+    c.t(1360,60,d,26,'#FFFFFF',SERIF)
+    c.t(1360,96,sd,13,'#F2B544',MONO)
+    c.t(1360,122,'~ on the house ~',11,'#9AA3C7',MONO)
+    l,r=NEXT[city]
+    signpost_text(c,180,True,l); signpost_text(c,W2-180,False,r)
+    return c
+
 if __name__=='__main__':
     import sys; from dot import stipple
     from concurrent.futures import ProcessPoolExecutor
     def job(city):
         c=room2(city); st=stipple(c.im,cell=7,bg=(255,255,255,255),seed=hash(city)%100)
+        st.alpha_composite(stipple(props(city).im,cell=4,jitter=.25,cjit=14,minr=1.0,maxr=.62,seed=3))
         p=f'out2/room_{city}.png'; st.convert('RGB').save(p); return p
     import os; os.makedirs('out2',exist_ok=True)
     with ProcessPoolExecutor(3) as ex: print(list(ex.map(job,['Bengaluru','Mumbai','Pune'])))
