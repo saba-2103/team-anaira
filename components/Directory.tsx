@@ -1,4 +1,5 @@
 "use client";
+import { Portrait } from "./Portrait";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { CITIES, CITY_ORDER, CityId, Person, TEAM_COLORS } from "@/data/office";
@@ -33,8 +34,7 @@ export default function Directory({ people, current, onPick, onClose }: { people
           {list.map((p) => (
             <li key={p.id}>
               <button onClick={() => onPick(p)}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <span className="avatar" style={{ background: TEAM_COLORS[p.bay] }}><img src={`/art/sprites/${p.portrait}.webp`} alt="" /></span>
+                <span className="avatar" style={{ background: TEAM_COLORS[p.bay] }}><Portrait p={p} /></span>
                 <span className="who"><b>{p.name}</b><small>{p.role ?? p.team} · {CITIES[p.city].code}</small></span>
               </button>
             </li>

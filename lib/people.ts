@@ -23,7 +23,9 @@ export function parseCsv(text: string): string[][] {
 }
 
 const KEYS: Record<string, string> = { name: "name", role: "role", city: "city", team: "team", "unofficial title": "title", title: "title", quip: "quip",
-  type: "type", owner: "owner", colour: "colour", color: "colour" };
+  type: "type", owner: "owner", colour: "colour", color: "colour",
+  "skin tone": "skin", "hair style": "hair", "hair colour": "hc", "hair color": "hc", "facial hair": "beard", glasses: "glasses",
+  headwear: "head", jewellery: "jewel", jewelry: "jewel", outfit: "outfit", "outfit colour": "shirt", "outfit color": "shirt" };
 
 export function rowsFromCsv<T extends { name: string }>(text: string): T[] {
   const [head = [], ...body] = parseCsv(text);

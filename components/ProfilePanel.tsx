@@ -1,4 +1,5 @@
 "use client";
+import { Portrait } from "./Portrait";
 import { motion } from "motion/react";
 import { CITIES, TEAM_COLORS } from "@/data/office";
 import type { Panel } from "./Office";
@@ -32,8 +33,7 @@ function Profile({ panel, onClose }: { panel: Extract<Panel, { kind: "person" }>
     <>
       <Header label={`PROFILE · BAY 0${p.bay + 1}`} onClose={onClose} />
       <div className="mini-room" style={{ background: color }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/art/sprites/${p.portrait}.webp`} alt="" style={{ width: 158 }} />
+        <Portrait p={p} style={{ width: 158 }} />
       </div>
       <div className="identity">
         <h2>{p.name}</h2>

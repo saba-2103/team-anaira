@@ -1,3 +1,5 @@
+import { applyCells, AUTO_BACK, AUTO_FRONT, BAGS, type Look, type LookCells } from "@/lib/avatar";
+
 // Office content. People come from the team list; city and team for most people are
 // provisional until confirmed (see `confirmed`). Swap for a CMS later.
 
@@ -26,9 +28,8 @@ export type Person = {
   city: CityId;
   title?: string;
   quip?: string;
-  look: string; // f_0..f_15 / b_0..b_11: walk<look> and lounge<look> sprites keep the same person when they get up
-  sprite: string; // how they appear at home (desk, beanbag or on foot)
-  portrait: string; // front-facing sprite for panels
+  look: Look; // drawn in the browser (lib/avatar.ts); sheet avatar columns override the auto look
+  bag: string; // beanbag colour when lounging
   seat: Seat; // home spot; "walk" = no fixed spot, they roam
 };
 
@@ -51,7 +52,7 @@ export const BAYS = [[310, 330], [585, 330], [860, 330], [1135, 330], [310, 640]
 export const HIRING = { bay: 5, seat: 3 }; // the open desk on every floor
 
 // One row per person, as it comes from the Google Sheet.
-export type Row = { name: string; role?: string; city?: string; team?: string; title?: string; quip?: string };
+export type Row = { name: string; role?: string; city?: string; team?: string; title?: string; quip?: string } & LookCells;
 
 function seatsFor(bay: number): Seat[] {
   const [x, y] = BAYS[bay];
@@ -114,11 +115,12 @@ export function buildOffice(rows: Row[], petRows: PetRow[] = []): Office {
         title: r.title?.trim() || undefined, quip: r.quip?.trim() || undefined };
       const seats = bay >= 0 ? seatsFor(bay) : [];
       const seat = bay >= 0 && used[bay] < seats.length ? seats[used[bay]++] : undefined;
-      if (seat?.kind === "back") { const k = b++ % 12; people.push({ ...base, look: `b_${k}`, sprite: `back_${k}`, portrait: `sitb_${k}`, seat }); return; }
-      const k = f++ % 16, look = `f_${k}`, portrait = `front_${k}`;
-      if (seat) people.push({ ...base, look, sprite: portrait, portrait, seat });
-      else if (brk < BREAK.length) people.push({ ...base, look, sprite: `lounge${look}`, portrait, seat: BREAK[brk++] });
-      else people.push({ ...base, look, sprite: `walk${look}`, portrait, seat: { x: 600 + (i * 97) % 700, y: 500, w: 60, h: 104, kind: "walk" } });
+      const bag = BAGS[order(r) % 4];
+      if (seat?.kind === "back") { people.push({ ...base, look: applyCells(AUTO_BACK[b++ % 12], r), bag, seat }); return; }
+      const look = applyCells(AUTO_FRONT[f++ % 16], r);
+      if (seat) people.push({ ...base, look, bag, seat });
+      else if (brk < BREAK.length) people.push({ ...base, look, bag, seat: BREAK[brk++] });
+      else people.push({ ...base, look, bag, seat: { x: 600 + (i * 97) % 700, y: 500, w: 60, h: 104, kind: "walk" } });
     });
   });
   people.sort((a, c) => a.order - c.order); // directory follows the sheet's row order

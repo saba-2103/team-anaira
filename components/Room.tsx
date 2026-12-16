@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { useLife, type Act } from "./useLife";
+import { useSprites } from "./useSprites";
 import { makeMx, seatGroup, type Layout } from "@/data/layout";
 import ROOM_ART from "@/data/roomArt.json";
 
@@ -174,18 +175,20 @@ function Actor({ p, L, act: given, selected, onClick }: { p: Person; L: Layout; 
   const box = atHome ? { w: seat.w, h: seat.h, x: seat.x, y: seat.y } : { w: POSE[act.pose as keyof typeof POSE].w, h: POSE[act.pose as keyof typeof POSE].h,
     x: act.fx - POSE[act.pose as keyof typeof POSE].ax, y: act.fy - POSE[act.pose as keyof typeof POSE].ay };
   const sheet = !atHome && act.pose !== "lounge"; // walk-cycle sheet: rows down / up / side, 4 frames
-  const src = atHome ? p.sprite : act.pose === "lounge" ? `lounge${p.look}` : `walk${p.look}`;
+  const sp = useSprites(p);
+  const src = !sp ? "" : act?.pose === "lounge" || (atHome && p.seat.kind === "lounge") ? sp.lounge
+    : sheet ? sp.walk : p.seat.kind === "back" ? sp.back : sp.front;
   return (
     <button className={`person ${selected ? "selected" : ""}`} onClick={onClick} aria-label={`${p.name}${p.role ? `, ${p.role}` : ""}`}
       style={{ left: 0, top: 0, width: box.w, height: box.h, zIndex: Math.round(box.y + box.h),
         transform: `translate(${box.x}px, ${box.y}px)`, transition: `transform ${act?.dur ?? 0}s linear` }}>
       {sheet ? (
         <span className={`sheet person-sheet ${act.pose === "walk" ? "cycle" : ""}`}
-          style={{ backgroundImage: `url(/art/sprites/${src}.webp)`, backgroundPositionY: ROW[act.face] * -112,
+          style={{ backgroundImage: src ? `url(${src})` : undefined, backgroundPositionY: ROW[act.face] * -112,
             transform: act.face === "side" && act.dir < 0 ? "scaleX(-1)" : undefined }} />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/art/sprites/${src}.webp`} alt="" width={box.w} height={box.h} />
+        src ? <img src={src} alt="" width={box.w} height={box.h} /> : null
       )}
       <span className="name-tag">
         <i style={{ background: TEAM_COLORS[p.bay] }} />
