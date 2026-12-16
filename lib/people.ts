@@ -36,7 +36,7 @@ export async function loadRows(): Promise<{ rows: Row[]; live: boolean }> {
   if (!PEOPLE_SHEET_ID) return { rows: FALLBACK_ROWS, live: false };
   const url = `https://docs.google.com/spreadsheets/d/${PEOPLE_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(PEOPLE_SHEET_TAB)}`;
   try {
-    const res = await fetch(url, { next: { revalidate: 60 } });
+    const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) throw new Error(`sheet ${res.status}`);
     const rows = rowsFromCsv(await res.text());
     if (!rows.length) throw new Error("sheet empty");
