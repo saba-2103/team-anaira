@@ -1,5 +1,5 @@
-import { FALLBACK_ROWS, Row } from "@/data/office";
-import { PEOPLE_SHEET_ID, PEOPLE_SHEET_TAB } from "@/data/source";
+import { FALLBACK_ROWS, PetRow, Row } from "@/data/office";
+import { PEOPLE_SHEET_ID, PEOPLE_SHEET_TAB, PETS_SHEET_TAB } from "@/data/source";
 
 // Minimal CSV parser (quoted fields, escaped quotes, newlines inside quotes).
 export function parseCsv(text: string): string[][] {
@@ -22,23 +22,41 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
-const KEYS: Record<string, keyof Row> = { name: "name", role: "role", city: "city", team: "team", "unofficial title": "title", title: "title", quip: "quip" };
+const KEYS: Record<string, string> = { name: "name", role: "role", city: "city", team: "team", "unofficial title": "title", title: "title", quip: "quip",
+  type: "type", owner: "owner", colour: "colour", color: "colour" };
 
-export function rowsFromCsv(text: string): Row[] {
-  const [head, ...body] = parseCsv(text);
+export function rowsFromCsv<T extends { name: string }>(text: string): T[] {
+  const [head = [], ...body] = parseCsv(text);
   const cols = head.map((h) => KEYS[h.trim().toLowerCase()]);
   return body
-    .map((r) => { const o: Partial<Row> = {}; cols.forEach((k, i) => { if (k) o[k] = r[i]?.trim(); }); return o as Row; })
+    .map((r) => { const o: Record<string, string> = {}; cols.forEach((k, i) => { if (k) o[k] = r[i]?.trim(); }); return o as unknown as T; })
     .filter((r) => r.name);
+}
+
+const tabUrl = (tab: string) =>
+  `https://docs.google.com/spreadsheets/d/${PEOPLE_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
+
+export async function loadPets(): Promise<PetRow[]> {
+  if (!PEOPLE_SHEET_ID) return [];
+  try {
+    const res = await fetch(tabUrl(PETS_SHEET_TAB), { cache: "no-store" });
+    if (!res.ok) throw new Error(`pets ${res.status}`);
+    const text = await res.text();
+    // gviz falls back to the first tab when a tab is missing; only trust it if it has an Owner column.
+    return /owner/i.test(text.split("\n")[0]) ? rowsFromCsv<PetRow>(text) : [];
+  } catch (e) {
+    console.error("Pets tab unavailable:", e);
+    return [];
+  }
 }
 
 export async function loadRows(): Promise<{ rows: Row[]; live: boolean }> {
   if (!PEOPLE_SHEET_ID) return { rows: FALLBACK_ROWS, live: false };
-  const url = `https://docs.google.com/spreadsheets/d/${PEOPLE_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(PEOPLE_SHEET_TAB)}`;
+  const url = tabUrl(PEOPLE_SHEET_TAB);
   try {
     const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) throw new Error(`sheet ${res.status}`);
-    const rows = rowsFromCsv(await res.text());
+    const rows = rowsFromCsv<Row>(await res.text());
     if (!rows.length) throw new Error("sheet empty");
     return { rows, live: true };
   } catch (e) {

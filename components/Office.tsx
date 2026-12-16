@@ -1,7 +1,7 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CITIES, CITY_ORDER, CityId, Person } from "@/data/office";
+import { CITIES, CITY_ORDER, CityId, Person, Pet } from "@/data/office";
 import Room from "./Room";
 import ProfilePanel from "./ProfilePanel";
 import Directory from "./Directory";
@@ -10,7 +10,7 @@ import { play, setSoundEnabled } from "./sound";
 
 export type Panel = { kind: "person"; person: Person } | { kind: "hiring" } | null;
 
-export default function Office({ people, bayTeams }: { people: Person[]; bayTeams: Record<CityId, string[]> }) {
+export default function Office({ people, bayTeams, pets }: { people: Person[]; bayTeams: Record<CityId, string[]>; pets: Pet[] }) {
   const [city, setCity] = useState<CityId>("bengaluru");
   const [dir, setDir] = useState(1);
   const [panel, setPanel] = useState<Panel>(null);
@@ -18,6 +18,8 @@ export default function Office({ people, bayTeams }: { people: Person[]; bayTeam
   const [story, setStory] = useState(false);
   const [sound, setSound] = useState(false);
   const reduce = useReducedMotion();
+  const here = useMemo(() => people.filter((p) => p.city === city), [people, city]);
+  const herePets = useMemo(() => pets.filter((p) => p.city === city), [pets, city]);
 
   const go = useCallback((to: CityId, d: number) => {
     if (to === city) return;
@@ -61,7 +63,8 @@ export default function Office({ people, bayTeams }: { people: Person[]; bayTeam
             animate={reduce ? { opacity: 1 } : { x: 0 }}
             exit={reduce ? { opacity: 0 } : { x: `${-dir * 100}%` }}
             transition={{ duration: reduce ? 0.2 : 0.6, ease: [0.65, 0, 0.35, 1] }}>
-            <Room city={CITIES[city]} people={people.filter((p) => p.city === city && p.sprite)} teams={bayTeams[city]} sound={sound}
+            <Room city={CITIES[city]} people={here} teams={bayTeams[city]} sound={sound}
+              pets={herePets}
               selectedId={panel?.kind === "person" ? panel.person.id : undefined}
               onPerson={openPerson} onHiring={() => { setPanel({ kind: "hiring" }); play("open"); }}
               onCity={go} onDirectory={() => { setDirectory(true); play("blip"); }}

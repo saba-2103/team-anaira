@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { BAYS, City, CITIES, CITY_ORDER, CityId, HIRING, LOB_COLORS, Lob, Person, POLLY_INTRO, STAGE, TEAM_COLORS } from "@/data/office";
+import { useReducedMotion } from "motion/react";
+import { useLife, type Act } from "./useLife";
+import { BAYS, City, CITIES, CITY_ORDER, CityId, HIRING, Person, Pet, POLLY_INTRO, STAGE, TEAM_COLORS } from "@/data/office";
 import { play } from "./sound";
 
 type Props = {
@@ -10,6 +11,7 @@ type Props = {
   teams: string[];
   selectedId?: string;
   sound: boolean;
+  pets: Pet[];
   onPerson: (p: Person) => void;
   onHiring: () => void;
   onCity: (to: CityId, dir: number) => void;
@@ -18,7 +20,7 @@ type Props = {
   onSound: () => void;
 };
 
-// Fill the width; the games corner sits below the fold. Phones keep the room readable and scroll sideways.
+// The whole room fits the window (no scrolling). Phones keep the room readable and scroll sideways.
 function useFit(ref: React.RefObject<HTMLDivElement | null>) {
   const [scale, setScale] = useState(1);
   useEffect(() => {
@@ -27,7 +29,7 @@ function useFit(ref: React.RefObject<HTMLDivElement | null>) {
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
       const phone = width < 640 || width / height < 1.1;
-      setScale(phone ? Math.min(height / STAGE.h, 0.9) : width / STAGE.w);
+      setScale(phone ? Math.min(height / STAGE.h, 0.9) : Math.min(width / STAGE.w, height / STAGE.h));
       if (phone) requestAnimationFrame(() => { el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; });
     });
     ro.observe(el);
@@ -36,13 +38,13 @@ function useFit(ref: React.RefObject<HTMLDivElement | null>) {
   return scale;
 }
 
-const LOB_SPOTS: [Lob, number, number][] = [["motor", 224, 374], ["health", 1456, 374], ["life", 224, 834], ["credit", 1456, 834]];
 
 export default function Room(props: Props) {
-  const { city, people, teams, selectedId, sound, onPerson, onHiring, onCity, onDirectory, onStory, onSound } = props;
+  const { city, people, pets, teams, selectedId, sound, onPerson, onHiring, onCity, onDirectory, onStory, onSound } = props;
   const wrap = useRef<HTMLDivElement>(null);
   const scale = useFit(wrap);
   const reduce = useReducedMotion();
+  const acts = useLife(people, !reduce);
   const [intro, setIntro] = useState(-1);
 
   useEffect(() => {
@@ -99,11 +101,6 @@ export default function Room(props: Props) {
             <span>OUR<br />STORY</span>
           </button>
 
-          {LOB_SPOTS.map(([lob, x, y]) => (
-            <div key={lob} className="lob-tag" style={{ left: x - 50, top: y, color: LOB_COLORS[lob], borderColor: LOB_COLORS[lob] }}>
-              <i style={{ background: LOB_COLORS[lob] }} />{lob.toUpperCase()} · LOB
-            </div>
-          ))}
 
           {BAYS.map(([x, y], b) => teams[b] && (
             <div key={b} className="team-label" style={{ left: x + 8, top: y + 160 }}>
@@ -115,21 +112,23 @@ export default function Room(props: Props) {
           {(["left", "right"] as const).map((side) => {
             const to = CITIES[side === "left" ? city.left : city.right];
             return (
-              <button key={side} className="signpost" style={{ left: side === "left" ? 96 : STAGE.w - 264, top: 410 }}
+              <button key={side} className="signpost" style={{ left: side === "left" ? 116 : STAGE.w - 284, top: 410 }}
                 onClick={() => onCity(to.id, side === "left" ? -1 : 1)} aria-label={`Walk to ${to.name}`} title={`Walk to ${to.name}`} />
             );
           })}
 
-          {people.map((p) => <PersonSprite key={p.id} p={p} selected={p.id === selectedId} reduce={!!reduce} onClick={() => onPerson(p)} />)}
+          {people.map((p) => <Actor key={p.id} p={p} act={acts[p.id]} selected={p.id === selectedId} onClick={() => onPerson(p)} />)}
+          {people.flatMap((o) => pets.filter((pet) => pet.ownerId === o.id).map((pet, k) => (
+            <PetActor key={pet.id} pet={pet} owner={o} act={acts[o.id]} k={k} />
+          )))}
 
           <button className="name-tag hiring" style={{ left: hx + 170, top: hy + 132 }} onClick={onHiring}>+ Your desk here</button>
 
-          <motion.button className="polly" style={{ left: 810, top: 462 }} onClick={() => (intro >= 0 ? nextIntro() : (setIntro(0), play("blip")))}
-            animate={reduce ? undefined : { y: [0, -8, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+          <button className="polly float" style={{ left: 810, top: 462 }} onClick={() => (intro >= 0 ? nextIntro() : (setIntro(0), play("blip")))}
             aria-label="Polly, your guide">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/art/sprites/polly_${face}.webp`} alt="" width={80} height={92} />
-          </motion.button>
+          </button>
           {intro >= 0 && (
             <div className="bubble" style={{ left: 898, top: 522 }} role="dialog" aria-label="Polly says">
               <div className="speaker">POLLY</div>
@@ -143,26 +142,59 @@ export default function Room(props: Props) {
   );
 }
 
-function PersonSprite({ p, selected, reduce, onClick }: { p: Person; selected: boolean; reduce: boolean; onClick: () => void }) {
+// Sprite sizes and the point of each sprite that stands on the floor ("feet").
+const POSE = {
+  walk: { w: 60, h: 104, ax: 30, ay: 100 },
+  stand: { w: 60, h: 104, ax: 30, ay: 100 },
+  lounge: { w: 84, h: 80, ax: 42, ay: 72 },
+};
+
+function Actor({ p, act, selected, onClick }: { p: Person; act?: Act; selected: boolean; onClick: () => void }) {
+  const atHome = !act || act.pose === "home";
   const { seat } = p;
-  const walking = p.path && !reduce;
-  const xs = p.path?.map(([x]) => x - seat.x) ?? [];
-  const ys = p.path?.map(([, y]) => y - seat.y) ?? [];
+  const box = atHome ? { w: seat.w, h: seat.h, x: seat.x, y: seat.y } : { w: POSE[act.pose as keyof typeof POSE].w, h: POSE[act.pose as keyof typeof POSE].h,
+    x: act.fx - POSE[act.pose as keyof typeof POSE].ax, y: act.fy - POSE[act.pose as keyof typeof POSE].ay };
+  const src = atHome ? p.sprite : act.pose === "lounge" ? `lounge${p.look}` : `walk${p.look}`;
   return (
-    <motion.button
-      className={`person ${selected ? "selected" : ""}`}
-      style={{ left: seat.x, top: seat.y, width: seat.w, height: seat.h, zIndex: Math.round(seat.y + seat.h) }}
-      animate={walking ? { x: [...xs, xs[0]], y: [...ys, ys[0]] } : undefined}
-      transition={walking ? { duration: xs.length * 5, repeat: Infinity, ease: "linear" } : undefined}
-      onClick={onClick}
-      aria-label={`${p.name}${p.role ? `, ${p.role}` : ""}`}
-    >
+    <button className={`person ${selected ? "selected" : ""}`} onClick={onClick} aria-label={`${p.name}${p.role ? `, ${p.role}` : ""}`}
+      style={{ left: 0, top: 0, width: box.w, height: box.h, zIndex: Math.round(box.y + box.h),
+        transform: `translate(${box.x}px, ${box.y}px)`, transition: `transform ${act?.dur ?? 0}s linear` }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/art/sprites/${p.sprite}.webp`} alt="" width={seat.w} height={seat.h} className={walking ? "bob" : ""} />
+      <img src={`/art/sprites/${src}.webp`} alt="" width={box.w} height={box.h} className={act?.pose === "walk" ? "bob" : ""} />
       <span className="name-tag">
         <i style={{ background: TEAM_COLORS[p.bay] }} />
         {p.name.split(" ")[0]} · {p.role ?? p.team}
       </span>
-    </motion.button>
+    </button>
+  );
+}
+
+const PET_W = 56, PET_H = 44;
+
+// A pet sits beside its owner, and trails them a step behind whenever they get up.
+function PetActor({ pet, owner, act, k }: { pet: Pet; owner: Person; act?: Act; k: number }) {
+  const { seat } = owner;
+  let fx: number, fy: number, face: number;
+  if (!act || act.pose === "home") {
+    const leftOfOwner = seat.kind !== "walk" && seat.kind !== "lounge" && seat.x < BAYS[owner.bay][0] + 100;
+    fx = leftOfOwner ? seat.x - PET_W / 2 + 6 - k * 30 : seat.x + seat.w + PET_W / 2 - 8 + k * 30;
+    fy = seat.y + seat.h + (seat.kind === "front" ? 6 : -4);
+    face = leftOfOwner ? 1 : -1;
+  } else if (act.pose === "walk") {
+    fx = act.fx - act.dir * (34 + k * 30); fy = act.fy + 2; face = act.dir;
+  } else {
+    fx = act.fx + 48 + k * 30; fy = act.fy + 2; face = -1;
+  }
+  const x = fx - PET_W / 2, y = fy - PET_H + 2;
+  const moving = act?.pose === "walk";
+  return (
+    <div className="pet" aria-label={`${pet.name}, ${owner.name}'s ${pet.kind}`}
+      style={{ left: 0, top: 0, width: PET_W, height: PET_H, zIndex: Math.round(y + PET_H),
+        transform: `translate(${x}px, ${y}px)`, transition: `transform ${act?.dur ?? 0}s linear ${moving ? 0.35 : 0}s` }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <span className="flip" style={{ transform: `scaleX(${face})` }}>
+        <img src={`/art/pets/${pet.sprite}.webp`} alt="" width={PET_W} height={PET_H} className={moving ? "bob" : "hop"} />
+      </span>
+    </div>
   );
 }

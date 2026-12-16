@@ -26,10 +26,10 @@ export type Person = {
   city: CityId;
   title?: string;
   quip?: string;
-  sprite: string; // how they appear in the room
+  look: string; // f_0..f_15 / b_0..b_11: walk<look> and lounge<look> sprites keep the same person when they get up
+  sprite: string; // how they appear at home (desk, beanbag or on foot)
   portrait: string; // front-facing sprite for panels
-  seat: Seat;
-  path?: number[][]; // walkers: waypoints [x, y]
+  seat: Seat; // home spot; "walk" = no fixed spot, they roam
 };
 
 export const STAGE = { w: 1680, h: 1200 };
@@ -51,9 +51,6 @@ export const HIRING = { bay: 5, seat: 3 }; // the open desk on every floor
 // One row per person, as it comes from the Google Sheet.
 export type Row = { name: string; role?: string; city?: string; team?: string; title?: string; quip?: string };
 
-// Front-facing look that matches each back-view sprite, for panels.
-const BACK_TO_FRONT = [0, 1, 2, 3, 4, 13, 11, 12, 6, 10, 9, 1];
-
 function seatsFor(bay: number): Seat[] {
   const [x, y] = BAYS[bay];
   const s1 = x + 79.55 - 36, s2 = x + 155.45 - 36;
@@ -65,17 +62,26 @@ function seatsFor(bay: number): Seat[] {
   ];
   return all.filter((_, k) => !(bay === HIRING.bay && k === HIRING.seat));
 }
-const LOUNGE: Seat[] = [[-150, -24], [150, -22], [-118, 40], [124, 42]].map(([dx, dy]) => ({ x: 860 + dx - 42, y: 731 + dy - 54, w: 84, h: 80, kind: "lounge" as const }));
+export const LOUNGE: Seat[] = [[-150, -24], [150, -22], [-118, 40], [124, 42]].map(([dx, dy]) => ({ x: 860 + dx - 42, y: 731 + dy - 54, w: 84, h: 80, kind: "lounge" as const }));
 // Floor cushions around the carrom board in the games corner.
-const CARROM: Seat[] = [[930, 1040], [1230, 1040]].map(([cx, cy]) => ({ x: cx - 42, y: cy - 54, w: 84, h: 80, kind: "lounge" as const }));
+export const CARROM: Seat[] = [[930, 1040], [1230, 1040]].map(([cx, cy]) => ({ x: cx - 42, y: cy - 54, w: 84, h: 80, kind: "lounge" as const }));
 const BREAK = [...LOUNGE, ...CARROM];
-const WALK: { seat: Seat; path: number[][] }[] = [
-  { seat: { x: 720, y: 500, w: 60, h: 104, kind: "walk" }, path: [[720, 500], [1060, 500], [1060, 520], [720, 520]] },
-  { seat: { x: 1060, y: 238, w: 60, h: 104, kind: "walk" }, path: [[1060, 238], [1340, 238]] },
-  { seat: { x: 560, y: 880, w: 60, h: 104, kind: "walk" }, path: [[560, 880], [1300, 880]] },
-];
+export type PetRow = { name: string; type?: string; owner?: string; colour?: string; quip?: string };
+export type Pet = { id: string; name: string; kind: "dog" | "cat"; sprite: string; ownerId?: string; ownerName?: string; city?: CityId; quip?: string };
+const PET_COLOURS = ["brown", "black", "white", "golden", "grey", "orange"];
 
-export type Office = { people: Person[]; bayTeams: Record<CityId, string[]> };
+export type Office = { people: Person[]; bayTeams: Record<CityId, string[]>; pets: Pet[] };
+
+// Pets follow their owner (matched by name from the sheet's Owner dropdown).
+function buildPets(rows: PetRow[], people: Person[]): Pet[] {
+  return rows.filter((r) => r.name?.trim()).map((r, i) => {
+    const kind = r.type?.trim().toLowerCase() === "cat" ? "cat" : "dog";
+    const colour = r.colour?.trim().toLowerCase() ?? "";
+    const owner = people.find((p) => p.name.toLowerCase() === r.owner?.trim().toLowerCase());
+    return { id: `pet-${i}`, name: r.name.trim(), kind, sprite: `${kind}_${PET_COLOURS.includes(colour) ? colour : PET_COLOURS[i % 6]}`,
+      ownerId: owner?.id, ownerName: owner?.name ?? (r.owner?.trim() || undefined), city: owner?.city, quip: r.quip?.trim() || undefined };
+  });
+}
 
 function cityOf(v: string | undefined): CityId {
   const t = (v ?? "").trim().toLowerCase();
@@ -84,9 +90,9 @@ function cityOf(v: string | undefined): CityId {
   return "bengaluru"; // blank or unknown cities go to Bengaluru
 }
 
-// Seat everyone: each city's six biggest teams get the bays; anyone who doesn't fit
-// takes a break (lounge, then carrom), then walks around.
-export function buildOffice(rows: Row[]): Office {
+// Seat everyone: the first six teams in each city get the bays; anyone who doesn't fit
+// makes a beanbag or carrom cushion home, and the rest roam the floor.
+export function buildOffice(rows: Row[], petRows: PetRow[] = []): Office {
   const people: Person[] = [];
   const bayTeams = { bengaluru: [], mumbai: [], pune: [] } as Record<CityId, string[]>;
   let f = 0, b = 0;
@@ -98,30 +104,23 @@ export function buildOffice(rows: Row[]): Office {
     const teams = [...counts.keys()].slice(0, BAYS.length); // bays follow the sheet's row order
     bayTeams[city] = teams;
     const used = teams.map(() => 0);
-    let brk = 0, walk = 0;
+    let brk = 0;
     here.forEach((r, i) => {
       const team = r.team?.trim() || "Crew";
       const bay = teams.indexOf(team);
       const base = { id: `${city}-${i}`, order: order(r), name: r.name.trim(), role: r.role?.trim() || undefined, team, bay: Math.max(bay, 0), city,
         title: r.title?.trim() || undefined, quip: r.quip?.trim() || undefined };
       const seats = bay >= 0 ? seatsFor(bay) : [];
-      if (bay >= 0 && used[bay] < seats.length) {
-        const seat = seats[used[bay]++];
-        if (seat.kind === "front") { const s = `front_${f++ % 16}`; people.push({ ...base, sprite: s, portrait: s, seat }); }
-        else { const k = b++ % 12; people.push({ ...base, sprite: `back_${k}`, portrait: `front_${BACK_TO_FRONT[k]}`, seat }); }
-      } else if (brk < BREAK.length) {
-        const k = brk++; const v = (k + i) % 4;
-        people.push({ ...base, sprite: `lounge_${v}`, portrait: `front_${[1, 4, 10, 12][v]}`, seat: BREAK[k] });
-      } else if (walk < WALK.length) {
-        const w = WALK[walk++]; const v = (walk * 2 + i) % 6;
-        people.push({ ...base, sprite: `walk_${v}`, portrait: `front_${[0, 3, 6, 9, 11, 13][v]}`, ...w });
-      } else {
-        people.push({ ...base, sprite: "", portrait: `front_${f++ % 16}`, seat: { x: -999, y: -999, w: 0, h: 0, kind: "walk" } }); // directory only
-      }
+      const seat = bay >= 0 && used[bay] < seats.length ? seats[used[bay]++] : undefined;
+      if (seat?.kind === "back") { const k = b++ % 12; people.push({ ...base, look: `b_${k}`, sprite: `back_${k}`, portrait: `sitb_${k}`, seat }); return; }
+      const k = f++ % 16, look = `f_${k}`, portrait = `front_${k}`;
+      if (seat) people.push({ ...base, look, sprite: portrait, portrait, seat });
+      else if (brk < BREAK.length) people.push({ ...base, look, sprite: `lounge${look}`, portrait, seat: BREAK[brk++] });
+      else people.push({ ...base, look, sprite: `walk${look}`, portrait, seat: { x: 600 + (i * 97) % 700, y: 500, w: 60, h: 104, kind: "walk" } });
     });
   });
   people.sort((a, c) => a.order - c.order); // directory follows the sheet's row order
-  return { people, bayTeams };
+  return { people, bayTeams, pets: buildPets(petRows, people) };
 }
 
 // Used only if the Google Sheet can't be reached (same as the sheet's starting data).

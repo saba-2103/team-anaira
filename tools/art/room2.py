@@ -70,21 +70,31 @@ def shelf(c,x,y):
     cols=['#1491FF','#E5484D','#12A37F','#E8722A','#5B63D6','#F2B544','#2B3566','#9AD07A']
     for k in range(12): c.r(x+8+k*11,y+8,8,30-(k%3)*4,cols[k%8],rad=1)
 def doorway(c,x,left=True):
-    # opening in the side wall + doormat
-    c.r(x,410,36,170,'#FFFFFF',rad=3); c.r(x+(30 if left else 0),410,6,170,'#D7DBE4')
-    c.r(x+(38 if left else -46),450,44,90,'#E3C39C',rad=6,o='#C99A6B',ow=2)
+    # Futuristic door in the side wall, both leaves swung open into the room.
+    y0,y1=404,586; ox=36 if left else W2-36; sg=1 if left else -1
+    c.r(x,y0-8,36,y1-y0+16,'#D9DEE8')                                  # frame
+    c.vgrad(x+4 if left else x,y0,32,y1-y0,'#1B2A5C','#3B6FD0')         # glimpse of the corridor beyond
+    for k in range(4): c.r(x+(8 if left else 4),y0+20+k*40,20,3,(140,220,255,140),rad=1.5)
+    c.r(ox-(3 if left else 0),y0-8,3,y1-y0+16,'#46C6F0')               # LED edge
+    c.glow(ox+sg*10,(y0+y1)/2,14,(y1-y0)/2,'#46C6F0',90,4)
+    for yy,h in ((y0,(y1-y0)/2),((y0+y1)/2,(y1-y0)/2)):               # two glass leaves, swung in
+        leaf=[(ox,yy),(ox+sg*58,yy+16),(ox+sg*58,yy+h+12),(ox,yy+h)]
+        c.p(leaf,(214,236,252,215),o='#9FB4D6',ow=1.5)
+        c.l([(ox+sg*58,yy+16),(ox+sg*58,yy+h+12)],'#46C6F0',2.5)
+        c.l([(ox+sg*24,yy+26),(ox+sg*30,yy+h-6)],(255,255,255,200),2)
+    c.r(ox+(4 if left else -64),y1+10,60,8,(70,198,240,120),rad=4)      # light strip on the floor
 def signpost(c,cx,left=True,y=420):
+    # Holo signpost: slim metal pole on a glowing base, navy arrow board with a cyan edge.
     bw,bh=168,50; bx=cx-bw/2
     c.shadow(cx,y+196,30,7,70,4)
-    c.r(cx-8,y+bh-6,16,152,'#C98A4B',rad=3,o='#8A5A30',ow=1.5)
-    for k in range(4): c.l([(cx-4+k*3,y+bh),(cx-4+k*3,y+bh+140)],'#B57A40',1)
+    c.glow(cx,y+194,26,7,'#46C6F0',120,4)
+    c.e(cx,y+192,22,6,'#E7ECF5',o='#46C6F0',ow=2)
+    c.r(cx-4,y+bh-4,8,146,'#C9D2E2',rad=3,o='#8E9AB4',ow=1); c.r(cx-1,y+bh,2,140,'#46C6F0')
     tip=22
     pts=[(bx,y+bh/2),(bx+tip,y),(bx+bw,y),(bx+bw,y+bh),(bx+tip,y+bh)] if left else [(bx,y),(bx+bw-tip,y),(bx+bw,y+bh/2),(bx+bw-tip,y+bh),(bx,y+bh)]
     c.rshadow(bx,y,bw,bh,6,50,6,6)
-    c.p(pts,'#DDA566',o='#8A5A30',ow=2)
-    for k,yy in enumerate(range(int(y+9),int(y+bh-4),9)):
-        x0=bx+tip+6 if left else bx+8; x1=bx+bw-8 if left else bx+bw-tip-6
-        c.l([(x0,yy),(x0+(x1-x0)*.4,yy+1),(x1,yy)],'#C38646',1.2)
+    c.glow(cx,y+bh/2,bw/2,bh/2,'#46C6F0',70,6)
+    c.p(pts,'#0B1446',o='#46C6F0',ow=3)
 def room2(city):
     c=C(W2,H2,'#FFFFFF')
     c.vgrad(0,200,W2,H2-200,'#F1F2F5','#E7EAF0')
@@ -121,7 +131,7 @@ NEXT={'Bengaluru':('Mumbai','Pune'),'Mumbai':('Pune','Bengaluru'),'Pune':('Benga
 def signpost_text(c,cx,left,name,y=420):
     signpost(c,cx,left,y)
     tx=cx+(10 if left else -10)
-    c.t(tx,y+14,'WALK TO',8,'#7A4A22',MONO,'mm'); c.t(tx,y+32,name.upper(),15,'#4A2A12',MONO,'mm')
+    c.t(tx,y+14,'WALK TO',10,'#8FE0FF',MONO,'mm'); c.t(tx,y+32,name.upper(),15,'#FFFFFF',MONO,'mm')
 def props(city):
     c=C(W2,H2)
     # Motor screen
@@ -141,7 +151,7 @@ def props(city):
     c.t(1360,96,sd,13,'#F2B544',MONO)
     c.t(1360,122,'~ on the house ~',11,'#9AA3C7',MONO)
     l,r=NEXT[city]
-    signpost_text(c,180,True,l); signpost_text(c,W2-180,False,r)
+    signpost_text(c,200,True,l); signpost_text(c,W2-200,False,r)
     return c
 
 if __name__=='__main__':
