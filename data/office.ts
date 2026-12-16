@@ -19,6 +19,7 @@ export type Seat = { x: number; y: number; w: number; h: number; kind: "front" |
 export type Person = {
   id: string;
   name: string;
+  order: number; // row position in the sheet
   role?: string;
   team: string;
   bay: number;
@@ -91,16 +92,17 @@ export function buildOffice(rows: Row[]): Office {
   let f = 0, b = 0;
   CITY_ORDER.forEach((city) => {
     const here = rows.filter((r) => r.name && cityOf(r.city) === city);
+    const order = (r: Row) => rows.indexOf(r);
     const counts = new Map<string, number>();
     here.forEach((r) => { const t = r.team?.trim() || "Crew"; counts.set(t, (counts.get(t) ?? 0) + 1); });
-    const teams = [...counts.entries()].sort((a, c) => c[1] - a[1]).map(([t]) => t).slice(0, BAYS.length);
+    const teams = [...counts.keys()].slice(0, BAYS.length); // bays follow the sheet's row order
     bayTeams[city] = teams;
     const used = teams.map(() => 0);
     let brk = 0, walk = 0;
     here.forEach((r, i) => {
       const team = r.team?.trim() || "Crew";
       const bay = teams.indexOf(team);
-      const base = { id: `${city}-${i}`, name: r.name.trim(), role: r.role?.trim() || undefined, team, bay: Math.max(bay, 0), city,
+      const base = { id: `${city}-${i}`, order: order(r), name: r.name.trim(), role: r.role?.trim() || undefined, team, bay: Math.max(bay, 0), city,
         title: r.title?.trim() || undefined, quip: r.quip?.trim() || undefined };
       const seats = bay >= 0 ? seatsFor(bay) : [];
       if (bay >= 0 && used[bay] < seats.length) {
@@ -118,6 +120,7 @@ export function buildOffice(rows: Row[]): Office {
       }
     });
   });
+  people.sort((a, c) => a.order - c.order); // directory follows the sheet's row order
   return { people, bayTeams };
 }
 
