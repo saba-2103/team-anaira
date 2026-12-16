@@ -160,8 +160,8 @@ export default function Room(props: Props) {
 
 // Sprite sizes and the point of each sprite that stands on the floor ("feet").
 const POSE = {
-  walk: { w: 60, h: 104, ax: 30, ay: 100 },
-  stand: { w: 60, h: 104, ax: 30, ay: 100 },
+  walk: { w: 60, h: 112, ax: 30, ay: 104 },
+  stand: { w: 60, h: 112, ax: 30, ay: 104 },
   lounge: { w: 84, h: 80, ax: 42, ay: 72 },
 };
 
@@ -170,48 +170,57 @@ function Actor({ p, L, act, selected, onClick }: { p: Person; L: Layout; act?: A
   const seat = { ...p.seat, x: p.seat.x + L.dx(seatGroup(p.seat, p.bay)) };
   const box = atHome ? { w: seat.w, h: seat.h, x: seat.x, y: seat.y } : { w: POSE[act.pose as keyof typeof POSE].w, h: POSE[act.pose as keyof typeof POSE].h,
     x: act.fx - POSE[act.pose as keyof typeof POSE].ax, y: act.fy - POSE[act.pose as keyof typeof POSE].ay };
+  const sheet = !atHome && act.pose !== "lounge"; // walk-cycle sheet: rows down / up / side, 4 frames
   const src = atHome ? p.sprite : act.pose === "lounge" ? `lounge${p.look}` : `walk${p.look}`;
   return (
     <button className={`person ${selected ? "selected" : ""}`} onClick={onClick} aria-label={`${p.name}${p.role ? `, ${p.role}` : ""}`}
       style={{ left: 0, top: 0, width: box.w, height: box.h, zIndex: Math.round(box.y + box.h),
         transform: `translate(${box.x}px, ${box.y}px)`, transition: `transform ${act?.dur ?? 0}s linear` }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/art/sprites/${src}.webp`} alt="" width={box.w} height={box.h} className={act?.pose === "walk" ? "bob" : ""} />
+      {sheet ? (
+        <span className={`sheet person-sheet ${act.pose === "walk" ? "cycle" : ""}`}
+          style={{ backgroundImage: `url(/art/sprites/${src}.webp)`, backgroundPositionY: ROW[act.face] * -112,
+            transform: act.face === "side" && act.dir < 0 ? "scaleX(-1)" : undefined }} />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`/art/sprites/${src}.webp`} alt="" width={box.w} height={box.h} />
+      )}
       <span className="name-tag">
         <i style={{ background: TEAM_COLORS[p.bay] }} />
-        {p.name.split(" ")[0]} · {p.role ?? p.team}
+        {p.name.split(" ")[0]}<span className="reveal"> · {p.role ?? p.team} <b>· KNOW MORE ›</b></span>
       </span>
     </button>
   );
 }
 
 const PET_W = 56, PET_H = 44;
+const ROW = { down: 0, up: 1, side: 2 };
 
 // A pet sits beside its owner, and trails them a step behind whenever they get up.
 function PetActor({ pet, owner, L, act, k }: { pet: Pet; owner: Person; L: Layout; act?: Act; k: number }) {
   const shift = L.dx(seatGroup(owner.seat, owner.bay));
   const seat = { ...owner.seat, x: owner.seat.x + shift };
-  let fx: number, fy: number, face: number;
+  let fx: number, fy: number, flip: number, row = 3; // row 3 = idle, tail wagging
   if (!act || act.pose === "home") {
     const leftOfOwner = seat.kind !== "walk" && seat.kind !== "lounge" && owner.seat.x < BAYS[owner.bay][0] + 100;
     fx = leftOfOwner ? seat.x - PET_W / 2 + 6 - k * 30 : seat.x + seat.w + PET_W / 2 - 8 + k * 30;
     fy = seat.y + seat.h + (seat.kind === "front" ? 6 : -4);
-    face = leftOfOwner ? 1 : -1;
+    flip = leftOfOwner ? 1 : -1;
   } else if (act.pose === "walk") {
-    fx = act.fx - act.dir * (34 + k * 30); fy = act.fy + 2; face = act.dir;
+    fx = act.fx; fy = act.fy + 2; row = ROW[act.face]; flip = act.face === "side" ? act.dir : 1; // same path, a step behind
   } else {
-    fx = act.fx + 48 + k * 30; fy = act.fy + 2; face = -1;
+    fx = act.fx + 48 + k * 30; fy = act.fy + 2; flip = -1;
   }
   const x = fx - PET_W / 2, y = fy - PET_H + 2;
   const moving = act?.pose === "walk";
+  const lag = moving ? 0.45 + k * 0.4 : 0;
   return (
     <div className="pet" aria-label={`${pet.name}, ${owner.name}'s ${pet.kind}`}
       style={{ left: 0, top: 0, width: PET_W, height: PET_H, zIndex: Math.round(y + PET_H),
-        transform: `translate(${x}px, ${y}px)`, transition: `transform ${act?.dur ?? 0}s linear ${moving ? 0.35 : 0}s` }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <span className="flip" style={{ transform: `scaleX(${face})` }}>
-        <img src={`/art/pets/${pet.sprite}.webp`} alt="" width={PET_W} height={PET_H} className={moving ? "bob" : "hop"} />
-      </span>
+        transform: `translate(${x}px, ${y}px)`, transition: `transform ${act?.dur ?? 0}s linear ${lag}s` }}>
+      <span className={`sheet pet-sheet ${moving ? "cycle" : "wag"}`}
+        style={{ backgroundImage: `url(/art/pets/${pet.sprite}.webp)`, backgroundPositionY: row * -PET_H,
+          transform: `scaleX(${flip})`, transition: `background-position-y 0s ${lag}s, transform 0s ${lag}s` }} />
+      <span className="name-tag pet-tag">{pet.name}</span>
     </div>
   );
 }

@@ -8,7 +8,8 @@ import { seatGroup, type Layout } from "@/data/layout";
 // (kitchen row, middle corridor, games row) joined by aisles, so they don't cut through desks.
 
 export type Pose = "home" | "walk" | "stand" | "lounge";
-export type Act = { pose: Pose; fx: number; fy: number; dur: number; dir: number };
+export type Face = "down" | "up" | "side";
+export type Act = { pose: Pose; fx: number; fy: number; dur: number; dir: number; face: Face };
 
 type Lane = "K" | "C" | "G";
 type Spot = { id: string; fx: number; fy: number; lane: Lane; pose: "stand" | "lounge" };
@@ -87,17 +88,25 @@ export function useLife(people: Person[], enabled: boolean, L: Layout) {
 
     const live = async (p: Person) => {
       const home = homeOf(p, L);
-      let here = { fx: home.fx, fy: home.fy, lane: home.lane }, dir = 1;
-      const set = (a: Omit<Act, "dir">) => alive && setActs((m) => ({ ...m, [p.id]: { ...a, dir } }));
+      let here = { fx: home.fx, fy: home.fy, lane: home.lane }, dir = 1, face: Face = "down";
+      const set = (a: Omit<Act, "dir" | "face">) => alive && setActs((m) => ({ ...m, [p.id]: { ...a, dir, face } }));
       const walkTo = async (to: Spot) => {
         while (walking >= MAX_WALKING) await sleep(rand(1, 3)); // wait for a free "walking" slot
         walking++;
         try {
         set({ pose: "walk", fx: here.fx, fy: here.fy, dur: 0 });
         await sleep(0.05);
+        // Only straight moves: split any leg that would go diagonally into horizontal then vertical.
+        const legs: number[][] = [];
+        let px = here.fx, py = here.fy;
         for (const [x, y] of route(here, to, L).slice(1)) {
+          if (Math.abs(x - px) > 1 && Math.abs(y - py) > 1) legs.push([x, py]);
+          legs.push([x, y]); px = x; py = y;
+        }
+        for (const [x, y] of legs) {
           const dur = Math.hypot(x - here.fx, y - here.fy) / SPEED;
-          if (Math.abs(x - here.fx) > 1) dir = x > here.fx ? 1 : -1;
+          if (Math.abs(x - here.fx) > 1) { dir = x > here.fx ? 1 : -1; face = "side"; }
+          else face = y > here.fy ? "down" : "up";
           set({ pose: "walk", fx: x, fy: y, dur });
           here = { fx: x, fy: y, lane: to.lane };
           await sleep(dur);
@@ -105,7 +114,7 @@ export function useLife(people: Person[], enabled: boolean, L: Layout) {
         here = { fx: to.fx, fy: to.fy, lane: to.lane };
         } finally { walking--; }
       };
-      const stay = async (spot: Spot, s: number) => { set({ pose: spot.pose, fx: spot.fx, fy: spot.fy, dur: 0 }); await sleep(s); };
+      const stay = async (spot: Spot, s: number) => { face = "down"; set({ pose: spot.pose, fx: spot.fx, fy: spot.fy, dur: 0 }); await sleep(s); };
       const goHome = async () => {
         await walkTo(home);
         if (p.seat.kind === "walk") set({ pose: "stand", fx: home.fx, fy: home.fy, dur: 0 });
